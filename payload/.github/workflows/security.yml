@@ -1,10 +1,13 @@
 name: Security
-# CVE and code scanning without Claude tokens. Stack-independent except the CodeQL language.
-# OSV-Scanner reads the lockfiles of all common ecosystems by itself.
-# - OSV-Scanner: works on public AND private repos. On private repos without GitHub
-#   Advanced Security the SARIF upload is skipped; the job still fails on findings.
+# CVE, secret and code scanning without Claude tokens. Stack-independent except the CodeQL language.
+# - OSV-Scanner: reads the lockfiles of all common ecosystems; works on public AND private repos.
+#   On private repos without GitHub Advanced Security the SARIF upload is skipped; the job
+#   still fails on findings.
+# - Gitleaks: secret scanning over the full history; free for repos owned by personal accounts
+#   (organization repos need a GITLEAKS_LICENSE secret).
 # - Dependency Review and CodeQL: free on public repos; on private repos they need
 #   GitHub Advanced Security / Code Security, so they only run on public repos here.
+# Actions are pinned to full commit SHAs (Dependabot keeps them current).
 on:
   pull_request:
     branches: [main]
@@ -14,32 +17,57 @@ on:
     - cron: "17 5 * * 1" # Mondays 05:17 UTC: catches new CVEs in unchanged dependencies
 
 permissions:
-  actions: read
   contents: read
-  security-events: write
 
 jobs:
   osv-pr:
     name: OSV-Scanner (PR, only new vulnerabilities)
     if: github.event_name == 'pull_request'
-    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.7.1"
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
       upload-sarif: ${{ !github.event.repository.private }}
 
   osv-full:
     name: OSV-Scanner (full scan)
     if: github.event_name != 'pull_request'
-    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1"
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
       upload-sarif: ${{ !github.event.repository.private }}
+
+  secrets:
+    name: Secret scan (Gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} # only needed for organization repos
 
   dependency-review:
     name: Dependency review
     if: github.event_name == 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
         with:
           fail-on-severity: moderate
 
@@ -47,13 +75,21 @@ jobs:
     name: CodeQL
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       # >>> CODEQL: set during project setup to this repo's CodeQL language(s), e.g.
       # javascript-typescript, java-kotlin, python, go, csharp, c-cpp, ruby, swift.
       # Compiled languages may additionally need build-mode or a build step.
-      - uses: github/codeql-action/init@v4
+      # If CodeQL does not support the language, remove this job and say so in the setup PR.
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           languages: TODO-set-during-setup
+          queries: security-extended
       # <<< CODEQL
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4

@@ -1,4 +1,4 @@
-# Dependabot: update PRs for dependencies and actions, no Claude tokens.
+# Dependabot: update PRs for dependencies and pinned actions, no Claude tokens.
 # In repo settings also enable "Dependabot alerts" and "Dependabot security updates".
 version: 2
 updates:
@@ -9,6 +9,8 @@ updates:
   #   schedule:
   #     interval: weekly
   #   open-pull-requests-limit: 5
+  #   commit-message:
+  #     prefix: deps
   #   groups:
   #     minor-and-patch:
   #       update-types: [minor, patch]
@@ -17,3 +19,5 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
+    commit-message:
+      prefix: ci

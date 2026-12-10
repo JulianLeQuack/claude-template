@@ -1,43 +1,43 @@
 # <PROJEKTNAME>
 
-<Ein Absatz: Was das Produkt tut und für wen.>
+<Ein Absatz: Was das Produkt tut und für wen. Details in specs/product.md.>
 
 ## Stack
-<Beim Einrichten ausfüllen: Sprache, Frameworks, Zielplattform, Testwerkzeuge.>
+<Beim Einrichten ausfüllen: Sprache, Frameworks, Zielplattform, Testwerkzeuge inkl. Bibliothek für eigenschaftsbasierte Tests.>
 
 ## Befehle
 Alle Befehle laufen über das `Makefile`. Weder Claude noch CI rufen Stack-Befehle direkt auf.
-- `make setup`: Abhängigkeiten installieren (immer zuerst)
+- `make setup`: Abhängigkeiten aus dem Lockfile installieren (immer zuerst)
+- `make spec-check`: Specs gültig, Tests für jedes aktive Requirement und jeden behobenen Bug
 - `make lint`, `make format-check`: statische Analyse, Formatierung
-- `make test`: Unit- und Integrationstests
+- `make test`: Unit-, Eigenschafts- und Integrationstests mit Coverage-Grenze
 - `make acceptance`: Akzeptanztests (Nutzerszenarien aus den Specs)
 - `make build`: Artefakt bauen
-- `make traceability`: jedes aktive Requirement hat einen Test
-- `make check`: alles, was vor einem PR grün sein muss
+- `make check`: alles zusammen; muss vor jedem PR grün sein
 
-Wie Akzeptanztests in diesem Projekt laufen: <beim Einrichten ausfüllen, z. B. Browser-Automatisierung, Emulator, API-Aufrufe, CLI-Aufrufe>
+Wie Akzeptanztests in diesem Projekt laufen: <beim Einrichten ausfüllen>
+Coverage-Grenze: <beim Einrichten festlegen, Senkung nur per ADR>
 
-## Spec-driven Development: die Regeln
-1. **Die Spec ist die Quelle der Wahrheit.** Specs liegen in `specs/features/*.md`, das Format steht in `specs/README.md`.
-2. **Keine Code-Änderung ohne Anforderung.** Jede Änderung gehört zu mindestens einer Requirement-ID (`REQ-###`). Fehlt eine, wird zuerst die Spec ergänzt.
-3. **Lebenszyklus jeder Änderung:** Spec aktualisieren → Tests aus den Akzeptanzkriterien schreiben (rot) → implementieren (grün) → `make check` und Szenarien durchspielen → Review → PR → CI (Tests, CVE- und Code-Scans) → Merge durch den Menschen.
-4. **Rückverfolgbarkeit:** Jeder Test nennt seine Requirement-ID im Testnamen, z. B. `REQ-012: …`. `make traceability` muss grün sein.
-5. **Bugs:** Bug zuerst mit einem fehlschlagenden Test reproduzieren. Zeigt der Bug eine Lücke in der Spec, die Spec mit anpassen.
-6. **Architekturentscheidungen** kommen als kurze Datei nach `specs/decisions/`, vor allem neue Abhängigkeiten.
+## Grundlage
+Lies vor jeder Arbeit an Specs oder Code `specs/constitution.md`. Sie gilt ausnahmslos. Format und Regeln der Specs stehen in `specs/README.md`.
+
+## Lebenszyklus jeder Änderung
+1. **Spezifizieren**: `spec.md` (Was/Warum, EARS-Kriterien inkl. Fehlerfällen). Unklares als `[KLÄREN: …]`.
+2. **Klären**: offene Fragen mit dem Nutzer klären, bis keine `[KLÄREN` mehr offen sind; Status `approved`.
+3. **Entwerfen**: `design.md` (Wie, Verträge, Fehlerbehandlung, Sicherheit, Test-Eigenschaften, Verfassungs-Check) und `tasks.md`.
+4. **Analysieren**: Spec, Design und Aufgaben gegeneinander und gegen die Verfassung prüfen, bevor Code entsteht.
+5. **Tests zuerst** (rot), dann **implementieren** (grün), Aufgabe für Aufgabe.
+6. **Verifizieren**: `make check`, Fehlerfälle und Szenarien durchspielen; Status `active`.
+7. **Review** gegen Spec und Verfassung, dann **PR** mit Conventional-Commit-Titel.
+8. **CI**: Spec-Check, Change-Scope, Tests, CVE-, Secret- und Code-Scans. Merge nur durch den Menschen.
+
+Abläufe als Skills: `/new-requirement` für neue oder geänderte Anforderungen, `/bugfix` für Fehler.
 
 ## Rollen (Subagents in `.claude/agents/`)
-- `spec-architect` (Opus): Spec, Akzeptanzkriterien, Testszenarien, Design, Aufgabenschnitt
-- `test-engineer` (Sonnet): Tests schreiben und ausführen, Szenarien durchspielen, Bugs reproduzieren
-- `implementer` (Sonnet): Code, der die Tests erfüllt
-- `reviewer` (Opus, nur lesend): prüft Diff gegen Spec und Tests
-
-Abläufe: Skill `/new-requirement` für neue Anforderungen, Skill `/bugfix` für Fehler.
-
-## Verbote
-- Bestehende Tests nicht abschwächen oder löschen, damit etwas grün wird. Das geht nur, wenn sich die Spec ändert, und muss im PR begründet werden.
-- Keine Secrets im Repo.
-- Keine Make-Targets oder CI-Checks abschwächen, um einen PR grün zu bekommen.
-- CVE- und Code-Scans nicht selbst durchführen: Das erledigt GitHub Actions.
+- `spec-architect` (Opus): Spec, Klärung, Design, Aufgaben
+- `test-engineer` (Sonnet): Tests schreiben und ausführen, Bugs reproduzieren
+- `implementer` (Sonnet): Code, der die Tests erfüllt, Aufgabe für Aufgabe
+- `reviewer` (Opus, nur lesend): Analyse vor der Umsetzung, Review danach
 
 ## Definition of Done
-Spec aktuell, `make check` grün, Testnachweis in der PR-Beschreibung, Review ohne offene Punkte, CI grün.
+Spec `active` und aktuell, `make check` grün, Testnachweis im PR, Review ohne offene Punkte, CI grün.
