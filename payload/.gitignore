@@ -1,0 +1,9 @@
+# Stack-unabhängige Basis. Beim Einrichten um die Einträge des Stacks ergänzen.
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
