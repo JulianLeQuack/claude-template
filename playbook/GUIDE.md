@@ -5,11 +5,7 @@ Das Template ist stackunabhängig: Es legt nur den Prozess fest (Spec, Tests, Re
 Alles Claude-seitige läuft über dein Pro-Abo auf claude.ai/code. Es gibt keinen API-Key und keine Claude-Aufrufe aus GitHub. GitHub Actions führt nur deterministische Prüfungen aus, bei öffentlichen Repos kostenlos.
 
 ## Neues Projekt starten
-1. Auf GitHub ein leeres Repo anlegen. Die Claude-GitHub-App dafür installieren: https://github.com/apps/claude
-2. Auf claude.ai/code ein Projekt anlegen, nur dieses Repo unter Context hinzufügen.
-3. `playbook/START_PROMPT.md` ausfüllen und senden. Ein Thread richtet alles per PR ein.
-4. PR prüfen und mergen.
-5. `playbook/PROJECT_INSTRUCTIONS.md` in **Project settings > Memory > Project instructions** einfügen.
+Siehe `playbook/START_PROMPT.md`. Kurz: leeres Repo anlegen, Projekt mit diesem Repo und claude-template im Context anlegen, ein Satz in die Projekt-Unterhaltung. Claude stellt die Fragen aus `INTAKE.md`, richtet per PR ein und schlägt Projektanweisungen und Bauplan vor.
 
 Projects sind eine öffentliche Beta und werden für Pro schrittweise freigeschaltet. Fehlt der Menüpunkt, gibt es eine Warteliste. Bis dahin funktionieren die Skills `/new-requirement` und `/bugfix` auch in normalen Cloud-Sessions.
 

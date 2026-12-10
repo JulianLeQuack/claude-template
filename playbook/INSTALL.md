@@ -1,34 +1,54 @@
 # Anleitung für Claude: Projekt aus dem Setup-Repo einrichten
 
-Du liest dieses Setup-Repo nur. Du committest nie hinein und pushst nie dorthin. Gearbeitet wird ausschließlich im Ziel-Repo, das dir der Nutzer genannt hat. Das Ziel-Repo ist ein eigenständiges Projekt und enthält am Ende nichts, was nur zum Einrichten gehört.
+Du liest dieses Setup-Repo nur. Du committest nie hinein und pushst nie dorthin. Gearbeitet wird ausschließlich im Ziel-Repo. Das Ziel-Repo ist ein eigenständiges Projekt und enthält am Ende nichts, was nur zum Einrichten gehört.
 
 ## Grundidee
-`payload/` ist stackunabhängig. Es legt den Prozess fest (Spec → Tests → Implementierung → Verifikation → Review → PR → CI mit Tests, CVE- und Code-Scans), aber keine Sprache und kein Framework. Der Stack kommt an genau vier markierten Stellen hinein:
+`payload/` ist stackunabhängig. Es legt den Prozess fest (Spec → Tests → Implementierung → Verifikation → Review → PR → CI mit Tests, CVE- und Code-Scans), aber keine Sprache und kein Framework. Der Stack kommt an diesen markierten Stellen hinein:
 
 | Stelle | Was du einträgst |
 |---|---|
 | `Makefile`, Targets `setup` `lint` `format-check` `test` `acceptance` `build` | die Befehle des Stacks |
-| `.github/workflows/ci.yml`, Block `TOOLCHAIN` | Setup-Actions für den Stack, z. B. `actions/setup-java` |
+| `.github/workflows/ci.yml`, Block `TOOLCHAIN`, ggf. `runs-on` | Setup-Actions für den Stack; `macos-latest` nur, wenn der Build macOS braucht (z. B. iOS) |
 | `.github/workflows/security.yml`, Block `CODEQL` | CodeQL-Sprache(n), ggf. `build-mode` |
 | `.github/dependabot.yml`, Block `ECOSYSTEMS` | ein Eintrag pro Paketmanager |
+| `CLAUDE.md` | Projektname, Stack, wie Akzeptanztests laufen |
+| `specs/product.md` | Produktbild aus dem Interview |
 
-Dazu kommen die Platzhalter in `CLAUDE.md` (Projektname, Stack, wie Akzeptanztests laufen). Alles andere übernimmst du unverändert.
+Alles andere übernimmst du unverändert.
 
-## Aufbau des Setup-Repos
-- `payload/`: Dateien, die ins Ziel-Repo gehören (Wurzel von `payload/` = Wurzel des Ziel-Repos)
-- `playbook/`: Anleitungen für Claude und den Nutzer. **Wird nie ins Ziel-Repo kopiert.**
+## Phase 1: Klären
+1. Ziel-Repo bestimmen: das Projekt-Repo, das nicht claude-template ist. Gibt es mehrere oder keins, frag nach.
+2. Ziel-Repo ansehen: leer, oder schon Code? Bestehender Code und Stack haben Vorrang vor jedem Vorschlag.
+3. Stell die Fragen aus `playbook/INTAKE.md`. Warte auf die Antworten.
+4. Fass zusammen, was du verstanden hast (Produkt, erste Version, Stack, Grenzen), und warte auf "ok".
 
-## Schritte
-1. **Parameter** aus der Nachricht des Nutzers: Ziel-Repo, Default-Branch, öffentlich oder privat, Produktbeschreibung, Stack (falls genannt). Ist kein Stack genannt, schlag einen passenden vor und warte auf Bestätigung, bevor du Schritt 4 machst.
-2. **Ziel-Repo prüfen**: Was existiert schon (Code, CLAUDE.md, specs/, .claude/, .github/, Build-Dateien, Tests)? Vorhandene Dateien nie überschreiben, sondern zusammenführen und das im PR erwähnen. Ein bestehender Stack hat Vorrang vor jedem Vorschlag.
-3. **Kopieren**: Alle Dateien aus `payload/` in die Wurzel des Ziel-Repos, Pfade beibehalten. Kopiere nichts aus `playbook/`, und lege weder einen Verweis auf das Setup-Repo noch eine Setup-Doku im Ziel-Repo ab.
-4. **Stack eintragen** an den vier Stellen oben und in `CLAUDE.md`:
-   - Jedes Make-Target muss wirklich etwas prüfen. Ein Target nie mit `true` oder `exit 0` überbrücken.
-   - `acceptance`: die Nutzerszenarien automatisiert so nah am echten Einsatz, wie es in einer Linux-VM ohne GPU geht, z. B. Browser-Automatisierung für Web, API-Aufrufe für Services, CLI-Aufrufe für Tools, Instrumented- oder Robolectric-Tests für Android. Was dort nicht automatisierbar ist, beschreibst du in `CLAUDE.md` unter "Wie Akzeptanztests laufen" und markierst die Requirements später mit `Verifikation: manual`.
-   - Leeres Repo ohne Code: Lege nur ein minimales Gerüst an, mit dem jedes Make-Target einmal grün läuft (Lint-Konfiguration, ein Test, ein Build). Keine Features.
-   - Findet `scripts/check_traceability.py` die Tests des Stacks nicht über die Namenserkennung, stell das Target `traceability` im Makefile auf `--tests <verzeichnisse>` um.
-5. **Specs**: Gibt es schon Code, leite eine erste Spec in `specs/features/` ab (REQ-IDs mit `Status: active`, wo Tests existieren, sonst `Status: draft` mit Lückenliste). Ohne Code bleibt nur `specs/features/example.md` stehen. Die Datei löschst du, sobald die erste echte Spec da ist.
-6. **Prüfen**: `make setup` und `make check` ausführen. Ergebnis ehrlich berichten. Jeder `TODO`-Rest und jedes noch nicht konfigurierte Target ist ein Fehler: `grep -rn "TODO-set-during-setup\|noch nicht konfiguriert" .` darf außerhalb der Definition von `todo` im Makefile nichts finden.
-7. **Kontrolle**: `grep -rniE "setup-repo|playbook|payload" .` im Ziel-Repo darf nichts Einrichtungsbezogenes finden.
-8. **PR** `chore: Spec-driven Setup` öffnen, nicht mergen. In der Beschreibung: gewählter Stack, eingetragene Befehle, Ergebnis von `make check`, was nicht automatisiert prüfbar ist.
-9. **Manuelle Schritte** für den Nutzer auflisten (Abschnitt "GitHub" in `playbook/GUIDE.md`).
+## Phase 2: Einrichten
+1. **Branch**: Ist das Ziel-Repo leer, pushe zuerst genau einen Commit mit einer kurzen `README.md` auf den Default-Branch, damit ein PR eine Basis hat. Alles Weitere kommt auf den Branch `chore/spec-driven-setup`.
+2. **Kopieren**: Alle Dateien aus `payload/` in die Wurzel des Ziel-Repos, Pfade beibehalten. Vorhandene Dateien nie überschreiben, sondern zusammenführen und das im PR erwähnen. Nichts aus `playbook/` kopieren, keinen Verweis auf das Setup-Repo anlegen.
+3. **Stack eintragen** an den Stellen oben:
+   - Jedes Make-Target muss wirklich etwas prüfen. Nie mit `true` oder `exit 0` überbrücken.
+   - `acceptance`: die Nutzerszenarien automatisiert, so nah am echten Einsatz wie in einer Linux-VM möglich (Browser-Automatisierung für Web, API-Aufrufe für Services, CLI-Aufrufe für Tools, Robolectric oder Compose-Tests auf der JVM für Android, Widget-Tests für Flutter). Was nicht geht, steht in `CLAUDE.md` unter "Wie Akzeptanztests laufen".
+   - Minimales Gerüst, falls das Repo leer ist: gerade genug, dass jedes Make-Target einmal grün läuft (Lint-Konfiguration, ein Test, ein Build). Keine Features.
+   - **Lockfiles**: Der OSV-Scanner findet Schwachstellen nur über Lockfiles. Stell sicher, dass der Stack eins erzeugt und es committet wird (z. B. `package-lock.json`, `poetry.lock`, `go.sum`, Gradle Dependency Locking).
+   - **CodeQL**: Unterstützt CodeQL die Sprache nicht, entferne den Job `codeql` und nenn das im PR. Das ist keine Abschwächung, sondern nicht verfügbar.
+   - Findet `scripts/check_traceability.py` die Tests nicht über die Namenserkennung, stell das Target `traceability` auf `--tests <verzeichnisse>` um.
+4. **Produkt-Spec**: `specs/product.md` aus dem Interview füllen. Die erste Version als Feature-Specs in `specs/features/` anlegen, jedes Requirement mit `Status: draft`. `specs/features/example.md` löschen.
+5. **Prüfen**: `make setup` und `make check`. Ergebnis ehrlich berichten. `grep -rn "TODO-set-during-setup" .` und `grep -rniE "setup-repo|claude-template|playbook|payload" .` dürfen nichts finden.
+6. **PR** `chore: Spec-driven Setup` öffnen, nicht mergen. Beschreibung: Stack mit Begründung, eingetragene Befehle, Ergebnis von `make check`, Annahmen aus dem Interview, was nicht automatisiert prüfbar ist.
+
+## Phase 3: Übergabe
+Dein Abschlussbericht an die Projekt-Unterhaltung enthält:
+1. Link zum PR und die Bitte an den Nutzer, ihn zu prüfen und zu mergen. **Erst nach dem Merge** kennen neue Threads die Agents und Skills.
+2. **Projektanweisungen**: den Text aus `playbook/PROJECT_INSTRUCTIONS.md` mit ausgefüllten Platzhaltern und der Antwort zur Spec-Freigabe. Bitte den Koordinator, ihn als Projektanweisungen zu übernehmen.
+3. **Bauplan**: die Feature-Specs aus Phase 2 in sinnvoller Reihenfolge. Jedes Feature wird nach dem Merge ein eigener Thread mit dem Skill `/new-requirement`. Höchstens zwei Threads parallel.
+4. **Manuelle Schritte** für den Nutzer: Branch Protection mit den Required Checks `Spec traceability` und `Lint, tests, acceptance, build`, Dependabot alerts und security updates einschalten, und claude-template aus dem Projekt-Context entfernen, damit spätere Threads es nicht mehr laden.
+
+## Grenzen der Cloud-Umgebung
+Cloud-Threads laufen auf Ubuntu x86_64 ohne GPU. Vorinstalliert sind unter anderem Python, Node, Java 21 mit Gradle und Maven, Go, Rust, C/C++, Ruby, PHP, Docker, PostgreSQL, Redis und Chrome. Anderes kann ein Setup-Script nachinstallieren, sofern die Quelle in der Netzwerk-Allowlist ist.
+
+| Fall | Lösung |
+|---|---|
+| iOS / macOS-Apps | Builds und Tests nur in CI mit `runs-on: macos-latest`. In Threads nur Logik-Tests, die unter Linux laufen. |
+| Android | Unit- und Compose-Tests auf der JVM (z. B. Robolectric) in Threads und CI. Android-SDK per Setup-Script, falls nötig. Emulator-Tests nur auf dem Rechner des Nutzers (Remote-Control-Thread) oder manuell. |
+| Hardware, GPU, Geräte, VPN | Thread auf dem Rechner des Nutzers per Remote Control, oder `Verifikation: manual` |
+| Nicht öffentliche Paketquellen | Domain in der Netzwerk-Allowlist des Environments freigeben |

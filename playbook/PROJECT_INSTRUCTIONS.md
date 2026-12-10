@@ -5,6 +5,7 @@ Arbeitsweise
 - Neue oder geänderte Anforderung → ein Thread, der den Skill /new-requirement ausführt.
 - Bug, Fehlerbild oder Screenshot → ein Thread, der den Skill /bugfix ausführt.
 - Kleine Fragen zum Code oder zur Spec beantwortest du direkt hier, ohne Thread.
+- Das Produktbild steht in specs/product.md. Der Bauplan ist die Reihenfolge der Feature-Specs dort; "Leg los mit dem Bauplan" heißt: das nächste Feature mit Status draft als /new-requirement-Thread starten.
 - Die Rollen spec-architect, test-engineer, implementer und reviewer sind Subagents in .claude/agents/ mit festgelegtem Modell. Threads delegieren an sie und machen die Arbeit nicht selbst.
 
 Branches und Pull Requests
