@@ -7,14 +7,14 @@ specs/
 ├── product.md             Produktbild, erste Version, Qualitätsziele
 ├── features/<feature>/
 │   ├── spec.md            WAS und WARUM: Requirements mit Akzeptanzkriterien (keine Technik)
-│   ├── design.md          WIE: Architektur, Schnittstellen, Daten, Fehler, Sicherheit, Test-Eigenschaften
-│   └── tasks.md           Reihenfolge der Umsetzung, Tests zuerst
+│   ├── design.md          WIE: Architektur, Schnittstellen, Daten, Fehler, Sicherheit, Test-Eigenschaften (ab Größe M)
+│   └── tasks.md           Reihenfolge der Umsetzung, Tests zuerst (nur Größe L; bei M ein Abschnitt in design.md)
 ├── bugs/BUG-<n>-<kurz>.md Fehlerbeschreibung: Ist, Soll, Unverändert
 ├── decisions/NNNN-*.md    Architekturentscheidungen (ADR)
 └── _templates/            Vorlagen für alle Dateien oben
 ```
 
-Pro Feature ein Ordner. Ist ein Feature zu groß für eine Review-Runde, wird es geteilt.
+Pro Feature ein Ordner. Ist ein Feature zu groß für eine Review-Runde, wird es geteilt. Kleine Änderungen (Größe S, siehe CLAUDE.md) ändern nur `spec.md` oder legen eine Bug-Datei an.
 
 ## Requirements
 - Überschrift `### REQ-001: Kurzer Titel` in einer `spec.md`. IDs sind projektweit eindeutig, laufen hoch und werden **nie** wiederverwendet.

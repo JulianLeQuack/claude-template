@@ -1,23 +1,40 @@
 ---
 name: new-requirement
-description: Spec-driven workflow for a new or changed requirement - specify, clarify, design, analyse, write failing tests, implement task by task, verify, review, open PR. Use whenever the user describes a new feature, a change request or a change to existing behaviour.
-argument-hint: "<Beschreibung der Anforderung>"
+description: Spec-driven workflow for a new or changed requirement, scaled by change size (S, M, L) - spec first, failing test first, implement, make check, review for M/L, open PR. Use whenever the user describes a new feature, a change request or a change to existing behaviour.
+argument-hint: "<Beschreibung der Anforderung> [als S|M|L]"
 ---
 
 Anforderung: $ARGUMENTS
 
-Führe die Schritte der Reihe nach aus und delegiere jeden an den genannten Subagent. Gib jedem Subagent die nötigen Infos mit (Feature-Ordner, REQ-IDs, Antworten des Nutzers), denn er sieht diese Unterhaltung nicht. Branch: `feat/REQ-<erste-id>-<kurz>`.
+## 0. Größe bestimmen
+Nach der Tabelle "Änderungsgröße" in CLAUDE.md. Lies dafür nur `specs/product.md` und die Spec des betroffenen Features. Nenne dem Nutzer die Größe in einem Satz mit Begründung und mach weiter; hat er eine Größe vorgegeben, gilt die.
+Branch: `feat/REQ-<id>-<kurz>`. PR-Titel: `feat(REQ-…): …`.
 
-1. **Spezifizieren** → `spec-architect`, Modus SPEC. Commit `docs(spec): …`.
-2. **Klären**: Gibt es `[KLÄREN]`-Fragen, stell sie dem Nutzer gesammelt mit den vorgeschlagenen Antworten und warte. Dann `spec-architect`, Modus KLÄREN. Wiederholen, bis alle betroffenen Requirements `approved` sind.
-   - Verlangen die Projektanweisungen eine Spec-Freigabe: Fass die Spec kurz zusammen und warte auf "ok", bevor du weitermachst.
-3. **Entwerfen** → `spec-architect`, Modus DESIGN. Commit.
-4. **Analysieren** → `reviewer`, Modus ANALYSE. Bei Befunden zurück zu Schritt 3 (oder 1, wenn die Spec betroffen ist).
-5. **Tests (rot)** → `test-engineer`, Modus A. Commit `test(REQ-…): …`.
-6. **Implementieren (grün)** → `implementer`. Er committet pro Aufgabe.
-   - Meldet er nach zwei Versuchen ein ungelöstes Problem: `implementer` einmal mit Modell-Override `opus` neu starten, oder den Nutzer fragen.
-7. **Verifizieren** → `test-engineer`, Modus C. Ist etwas rot, zurück zu Schritt 6 (höchstens zweimal, dann den Nutzer fragen). Danach die Requirements in spec.md auf `active` setzen und die Änderungshistorie ergänzen.
-8. **Review** → `reviewer`, Modus REVIEW. Bei Befunden zurück zu 6, dann 7.
-9. **PR** gegen den Default-Branch. Titel `feat(REQ-…): …`, Beschreibung nach `.github/pull_request_template.md` mit Testnachweis aus Schritt 7 und Review-Ergebnis.
+## Größe S: der Thread macht alles selbst
+1. In der betroffenen `spec.md` das Requirement ergänzen oder ein EARS-Kriterium hinzufügen (inkl. Fehlerfall). Unklar? Eine gezielte Frage an den Nutzer, sonst weiter. Status `approved`.
+2. Test mit der REQ-ID schreiben, laufen lassen, er muss aus dem richtigen Grund fehlschlagen.
+3. Kleinste Änderung, die ihn grün macht. Betroffene Tests, dann einmal `make check`.
+4. Status `active`, Zeile in der Änderungshistorie. Selbstprüfung aus CLAUDE.md durchgehen.
+5. PR nach Template, Größe S nennen.
 
-Danach laufen in CI Spec-Check, Change-Scope, `make check`, CVE-, Secret- und Code-Scans. Schlägt dort etwas fehl, behebe die Ursache und schwäche keine Checks ab. Eine gemeldete Schwachstelle in einer Abhängigkeit behebst du per Update; ist keins verfügbar, beschreibst du das Risiko im PR und fragst den Nutzer. Ein gefundenes Secret: sofort melden, nicht nur aus dem Code entfernen; der Nutzer muss es widerrufen.
+## Größe M: ein Opus-Durchgang für Spec und Design, ein Review
+1. `spec-architect`, Modus KOMPAKT: Spec und kurzes Design in einem Durchgang. Gib ihm Feature-Ordner, Anforderung und alle bekannten Antworten mit.
+2. Kommen `[KLÄREN]`-Fragen zurück: gesammelt mit den Vorschlägen an den Nutzer, warten, Antworten selbst in die Spec einarbeiten (kein zweiter Opus-Aufruf), Status `approved`.
+   - Verlangen die Projektanweisungen eine Spec-Freigabe: kurze Zusammenfassung, auf "ok" warten.
+3. Tests aus den Kriterien und Test-Eigenschaften selbst schreiben (rot), dann selbst implementieren (grün). Commits `test(REQ-…)`, `feat(REQ-…)`.
+4. `make check`. Status `active`, Änderungshistorie.
+5. `reviewer`, Modus REVIEW. Befunde selbst beheben, `make check` erneut; kein zweites Review, außer der Nutzer will es.
+6. PR nach Template, Größe M nennen.
+
+## Größe L: voller Ablauf
+1. `spec-architect`, Modus SPEC → Fragen klären → Modus KLÄREN (bis alles `approved`) → Spec-Freigabe, falls verlangt.
+2. `spec-architect`, Modus DESIGN (design.md und tasks.md).
+3. `reviewer`, Modus ANALYSE. Befunde zurück an Schritt 2.
+4. `test-engineer`, Modus A (Tests rot).
+5. `implementer` (Aufgabe für Aufgabe). Nach zwei erfolglosen Versuchen einmal mit Modell-Override `opus`, sonst den Nutzer fragen.
+6. `test-engineer`, Modus C. Rot → zurück zu 5, höchstens zweimal.
+7. Status `active`, Änderungshistorie. `reviewer`, Modus REVIEW.
+8. PR nach Template, Größe L nennen.
+
+## Nach dem PR (alle Größen)
+CI prüft Spec-Check, Change-Scope, `make check`, CVE-, Secret- und Code-Scans. Schlägt etwas fehl: Ursache beheben, keine Checks abschwächen, höchstens zwei Versuche, dann den Nutzer fragen und den PR nicht weiter beobachten. Schwachstelle in einer Abhängigkeit: per Update beheben, sonst Risiko im PR beschreiben und fragen. Gefundenes Secret: sofort melden, der Nutzer muss es widerrufen.

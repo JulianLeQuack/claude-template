@@ -1,5 +1,7 @@
 <!-- Titel nach Conventional Commits: feat(REQ-012): …, fix(BUG-3): …, chore: …, deps: … -->
 
+**Größe:** S / M / L (Begründung in einem Satz)
+
 ## Anforderungen
 - REQ-…: <Titel> (neu / geändert / deprecated)
 - BUG-…: <falls Bugfix, mit Datei in specs/bugs/>
@@ -20,7 +22,7 @@
 | Nicht geprüft (und warum) | | |
 
 ## Review
-<Ergebnis des reviewer-Agents: Freigabe oder behobene Punkte>
+<S: Selbstprüfung aus CLAUDE.md erledigt. M/L: Ergebnis des reviewer-Agents, Freigabe oder behobene Punkte>
 
 ## Verfassung
 <Keine Abweichung, oder: Artikel, Begründung, Verweis auf design.md>

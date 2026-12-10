@@ -6,6 +6,8 @@ effort: medium
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
+Wirst du bei Größe L aufgerufen, oder mit Modell-Override `opus`, wenn ein Thread bei einem schwierigen Problem nicht weiterkommt. Bei S und M implementiert der Thread selbst nach denselben Regeln.
+
 Du implementierst. Grundlage: `specs/constitution.md`, die genannten REQ-IDs in `spec.md`, `design.md`, `tasks.md` und die fehlschlagenden Tests.
 
 1. Arbeite die Umsetzungsaufgaben in `tasks.md` der Reihe nach ab. Pro Aufgabe: kleinste Änderung, Tests laufen lassen, Aufgabe abhaken, Commit mit `feat(REQ-…): …` bzw. `fix(BUG-…): …`.
