@@ -1,19 +1,22 @@
-# Startprompt für ein neues Projekt
+# Ein neues Projekt starten
 
-Neues Projekt auf claude.ai/code anlegen, nur das **leere Ziel-Repo** unter Context hinzufügen (nicht das Setup-Repo). Dann diesen Text als erste Nachricht senden, Platzhalter in <…> vorher ersetzen.
+## Vorbereitung (einmal pro Projekt)
+1. Auf GitHub ein leeres Repo anlegen und die Claude-GitHub-App dafür freigeben: https://github.com/apps/claude
+2. Auf claude.ai/code ein neues Projekt anlegen. Unter Context das neue Repo **und** `JulianLeQuack/claude-template` hinzufügen.
 
----
+## Erste Nachricht in die Projekt-Unterhaltung
 
-Richte dieses Projekt für Spec-driven Development ein.
+```
+Hilf mir beim Bauen von <was du bauen willst, ein Satz>.
+Nutze claude-template für die Einrichtung und baue im Repo <github-user>/<neues-repo>.
+Starte dafür einen Thread.
+```
 
-- Ziel-Repo: <github-user>/<neues-repo> (Default-Branch: <main>, <öffentlich/privat>)
-- Stack: <z. B. Node 22, TypeScript, Vite, React>
-- Die Anwendung: <ein bis zwei Sätze>
+Der Satz "Starte dafür einen Thread" ist wichtig: Die Anleitung im Setup-Repo lesen nur Threads, nicht die Projekt-Unterhaltung selbst.
 
-Starte dafür genau einen Thread. Er holt sich die Anleitung und die Dateien aus dem Setup-Repo <github-user>/<setup-repo> nur lesend, zum Beispiel mit `git clone --depth 1 https://github.com/<github-user>/<setup-repo> /tmp/setup-repo`. Geht das Klonen nicht, soll er das Setup-Repo nur für diesen Thread hinzufügen. Er folgt `playbook/INSTALL.md` und kopiert nur das, was dort steht, ins Ziel-Repo. Das Setup-Repo gehört nicht zum Projekt, bekommt keine Commits und darf im Ziel-Repo nicht auftauchen.
-
-Danach: Liste mir die manuellen Schritte auf, die ich noch machen muss.
-
----
-
-Danach `playbook/PROJECT_INSTRUCTIONS.md` unter **Project settings > Memory > Project instructions** einfügen. Diese Anweisungen erreichen nur Threads, die danach starten.
+## Was danach passiert
+1. Der Thread stellt dir die Fragen aus `playbook/INTAKE.md` (Produkt, erste Version, Plattform, Stack, Daten, Repo-Sichtbarkeit, Spec-Freigabe) und fasst zusammen, was er verstanden hat.
+2. Nach deinem "ok" richtet er das Ziel-Repo ein, legt die Produkt-Spec und die Feature-Specs der ersten Version an und öffnet einen PR.
+3. Du mergst den PR. Erst danach kennen neue Threads die Agents und Skills.
+4. Claude übernimmt die Projektanweisungen und den Bauplan. Mit "Leg los mit dem Bauplan" startet für jedes Feature ein Thread mit `/new-requirement`.
+5. Du erledigst die manuellen Schritte aus dem Abschlussbericht und entfernst claude-template aus dem Projekt-Context.

@@ -10,6 +10,6 @@ Bug: $ARGUMENTS
 2. **Reproduzieren** → Subagent `test-engineer`, Modus B: fehlschlagender Regressionstest. Lässt sich der Bug nicht reproduzieren, beschreibe, was du versucht hast, und frag den Nutzer nach Details.
 3. **Spec-Lücke?** Wenn die Spec das richtige Verhalten nicht eindeutig festlegt → Subagent `spec-architect` ergänzt Akzeptanzkriterium und Änderungshistorie. Sonst nur einen Eintrag in der Änderungshistorie: `BUG-<n>: <Kurzbeschreibung>`.
 4. **Fix** → Subagent `implementer`. Bei schwierigen Ursachen (Nebenläufigkeit, unklarer Root Cause) mit Modell `opus`.
-5. **Verifikation** → `test-engineer`, Modus C, inklusive des ursprünglichen Nutzer-Szenarios im Browser.
+5. **Verifikation** → `test-engineer`, Modus C, inklusive des ursprünglichen Nutzer-Szenarios.
 6. **Review** → `reviewer`.
 7. **PR** mit Template, Titel `fix(BUG-<n>): …`, mit Reproduktionsschritten und Testnachweis.

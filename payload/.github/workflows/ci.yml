@@ -1,6 +1,7 @@
 name: CI
-# Deterministic checks without Claude: costs GitHub Actions minutes, no Claude tokens.
-# Tip: make these jobs "required status checks" in the branch protection rules of main.
+# Deterministic checks without Claude: costs GitHub Actions minutes (free on public repos),
+# no Claude tokens. Stack-independent: everything runs through the Makefile.
+# Make both jobs "required status checks" in the branch protection rules of main.
 on:
   pull_request:
   push:
@@ -19,38 +20,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: python3 scripts/check_traceability.py
+      - run: make traceability
 
-  lint-and-unit:
-    name: Lint, format, unit tests
+  check:
+    name: Lint, tests, acceptance, build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test --if-present
-
-  e2e:
-    name: E2E tests (Playwright)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
+      # >>> TOOLCHAIN: filled in once during project setup with the setup action(s)
+      # for this stack, e.g. actions/setup-node, actions/setup-java, actions/setup-python,
+      # actions/setup-go, plus caching. Leave empty if ubuntu-latest already has everything.
+      # <<< TOOLCHAIN
+      - run: make setup
+      - run: make lint
+      - run: make format-check
+      - run: make test
+      - run: make acceptance
+      - run: make build

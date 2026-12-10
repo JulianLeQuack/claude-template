@@ -1,30 +1,33 @@
 # <PROJEKTNAME>
 
-<Ein Absatz: Was die Anwendung tut und für wen.>
+<Ein Absatz: Was das Produkt tut und für wen.>
 
 ## Stack
-- Laufzeit/Sprache: <z. B. Node 22, TypeScript>
-- Frontend: <z. B. Vite + React + Leaflet>
-- Tests: Unit-Tests mit <Runner>, E2E-Tests mit Playwright in `tests/e2e`
+<Beim Einrichten ausfüllen: Sprache, Frameworks, Zielplattform, Testwerkzeuge.>
 
-## Befehle (immer `npm ci` zuerst)
-- Dev-Server: `npm run dev` (http://localhost:5173)
-- Lint / Format: `npm run lint`, `npm run format:check`
-- Unit-Tests: `npm test`
-- E2E-Tests: `npm run test:e2e`
-- Spec-Abdeckung: `python3 scripts/check_traceability.py`
+## Befehle
+Alle Befehle laufen über das `Makefile`. Weder Claude noch CI rufen Stack-Befehle direkt auf.
+- `make setup`: Abhängigkeiten installieren (immer zuerst)
+- `make lint`, `make format-check`: statische Analyse, Formatierung
+- `make test`: Unit- und Integrationstests
+- `make acceptance`: Akzeptanztests (Nutzerszenarien aus den Specs)
+- `make build`: Artefakt bauen
+- `make traceability`: jedes aktive Requirement hat einen Test
+- `make check`: alles, was vor einem PR grün sein muss
+
+Wie Akzeptanztests in diesem Projekt laufen: <beim Einrichten ausfüllen, z. B. Browser-Automatisierung, Emulator, API-Aufrufe, CLI-Aufrufe>
 
 ## Spec-driven Development: die Regeln
 1. **Die Spec ist die Quelle der Wahrheit.** Specs liegen in `specs/features/*.md`, das Format steht in `specs/README.md`.
 2. **Keine Code-Änderung ohne Anforderung.** Jede Änderung gehört zu mindestens einer Requirement-ID (`REQ-###`). Fehlt eine, wird zuerst die Spec ergänzt.
-3. **Reihenfolge:** Spec aktualisieren → Tests aus den Akzeptanzkriterien schreiben (rot) → implementieren (grün) → alle Tests und Szenarien ausführen → Review → PR.
-4. **Rückverfolgbarkeit:** Jeder Test nennt seine Requirement-ID im Testnamen, z. B. `test('REQ-012: …')`. `scripts/check_traceability.py` muss grün sein.
+3. **Lebenszyklus jeder Änderung:** Spec aktualisieren → Tests aus den Akzeptanzkriterien schreiben (rot) → implementieren (grün) → `make check` und Szenarien durchspielen → Review → PR → CI (Tests, CVE- und Code-Scans) → Merge durch den Menschen.
+4. **Rückverfolgbarkeit:** Jeder Test nennt seine Requirement-ID im Testnamen, z. B. `REQ-012: …`. `make traceability` muss grün sein.
 5. **Bugs:** Bug zuerst mit einem fehlschlagenden Test reproduzieren. Zeigt der Bug eine Lücke in der Spec, die Spec mit anpassen.
 6. **Architekturentscheidungen** kommen als kurze Datei nach `specs/decisions/`, vor allem neue Abhängigkeiten.
 
 ## Rollen (Subagents in `.claude/agents/`)
 - `spec-architect` (Opus): Spec, Akzeptanzkriterien, Testszenarien, Design, Aufgabenschnitt
-- `test-engineer` (Sonnet): Tests schreiben und ausführen, UI im Browser durchspielen, Bugs reproduzieren
+- `test-engineer` (Sonnet): Tests schreiben und ausführen, Szenarien durchspielen, Bugs reproduzieren
 - `implementer` (Sonnet): Code, der die Tests erfüllt
 - `reviewer` (Opus, nur lesend): prüft Diff gegen Spec und Tests
 
@@ -33,7 +36,8 @@ Abläufe: Skill `/new-requirement` für neue Anforderungen, Skill `/bugfix` für
 ## Verbote
 - Bestehende Tests nicht abschwächen oder löschen, damit etwas grün wird. Das geht nur, wenn sich die Spec ändert, und muss im PR begründet werden.
 - Keine Secrets im Repo.
-- Formatierung und Sicherheits-Scans nicht selbst prüfen: Das erledigt GitHub Actions.
+- Keine Make-Targets oder CI-Checks abschwächen, um einen PR grün zu bekommen.
+- CVE- und Code-Scans nicht selbst durchführen: Das erledigt GitHub Actions.
 
 ## Definition of Done
-Spec aktuell, alle Tests grün (Unit, E2E, Traceability), Testnachweis in der PR-Beschreibung, Review ohne offene Punkte.
+Spec aktuell, `make check` grün, Testnachweis in der PR-Beschreibung, Review ohne offene Punkte, CI grün.

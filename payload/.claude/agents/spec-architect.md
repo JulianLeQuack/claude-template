@@ -16,7 +16,7 @@ Vorgehen:
    - geänderte Requirements: Text anpassen, Änderungshistorie ergänzen
    - wegfallende Requirements: `Status: deprecated`, nicht löschen
    - Akzeptanzkriterien im Format Gegeben / Wenn / Dann, jedes einzeln testbar
-   - Testszenarien: welche automatisiert (unit/e2e) und welche Nutzerabläufe im Browser durchgespielt werden
+   - Testszenarien mit Ebene (unit / integration / acceptance / manuell), passend zu dem, was CLAUDE.md über Akzeptanztests in diesem Projekt sagt
 4. Ändert sich die Struktur oder kommt eine Abhängigkeit dazu, schreibe ein ADR in specs/decisions/.
 5. Gib zurück: geänderte REQ-IDs, Kurzfassung der Änderung, Aufgabenliste für Tests und Implementierung, offene Fragen.
 

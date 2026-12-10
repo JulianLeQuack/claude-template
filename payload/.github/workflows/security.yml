@@ -1,5 +1,6 @@
 name: Security
-# CVE and code scanning without Claude tokens.
+# CVE and code scanning without Claude tokens. Stack-independent except the CodeQL language.
+# OSV-Scanner reads the lockfiles of all common ecosystems by itself.
 # - OSV-Scanner: works on public AND private repos. On private repos without GitHub
 #   Advanced Security the SARIF upload is skipped; the job still fails on findings.
 # - Dependency Review and CodeQL: free on public repos; on private repos they need
@@ -48,7 +49,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      # >>> CODEQL: set during project setup to this repo's CodeQL language(s), e.g.
+      # javascript-typescript, java-kotlin, python, go, csharp, c-cpp, ruby, swift.
+      # Compiled languages may additionally need build-mode or a build step.
       - uses: github/codeql-action/init@v4
         with:
-          languages: javascript-typescript # adjust to your stack
+          languages: TODO-set-during-setup
+      # <<< CODEQL
       - uses: github/codeql-action/analyze@v4

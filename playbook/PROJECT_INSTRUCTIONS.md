@@ -5,6 +5,7 @@ Arbeitsweise
 - Neue oder geänderte Anforderung → ein Thread, der den Skill /new-requirement ausführt.
 - Bug, Fehlerbild oder Screenshot → ein Thread, der den Skill /bugfix ausführt.
 - Kleine Fragen zum Code oder zur Spec beantwortest du direkt hier, ohne Thread.
+- Das Produktbild steht in specs/product.md. Der Bauplan ist die Reihenfolge der Feature-Specs dort; "Leg los mit dem Bauplan" heißt: das nächste Feature mit Status draft als /new-requirement-Thread starten.
 - Die Rollen spec-architect, test-engineer, implementer und reviewer sind Subagents in .claude/agents/ mit festgelegtem Modell. Threads delegieren an sie und machen die Arbeit nicht selbst.
 
 Branches und Pull Requests
@@ -14,8 +15,8 @@ Branches und Pull Requests
 - Niemals in den Default-Branch pushen, niemals mergen. Das mache ich.
 
 Qualität
-- Vor dem PR laufen lokal: npm run lint, npm test, npm run test:e2e, python3 scripts/check_traceability.py, dazu die Browser-Szenarien aus der Spec.
-- Formatierung, CVE-Scanning und Dependency-Prüfung erledigt GitHub Actions. Dafür keine Tokens ausgeben.
+- Vor dem PR läuft lokal `make check`, dazu die weiteren Szenarien aus der Spec. Was sich nicht prüfen ließ, steht im PR.
+- CVE-Scans, Code-Scans und Dependency-Prüfung erledigt GitHub Actions. Dafür keine Tokens ausgeben.
 - Schlägt CI fehl, behebe die Ursache. Checks oder Tests nie abschwächen.
 
 Ressourcen (Pro-Plan)

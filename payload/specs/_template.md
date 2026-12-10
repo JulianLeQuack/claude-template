@@ -14,9 +14,9 @@ Akzeptanzkriterien:
 1. Gegeben <Ausgangslage>, wenn <Aktion>, dann <erwartetes Ergebnis>.
 
 ## Testszenarien
-| Szenario | Requirements | Art (unit / e2e / Browser-Durchlauf) |
-|----------|--------------|--------------------------------------|
-|          |              |                                      |
+| Szenario | Requirements | Ebene (unit / integration / acceptance / manuell) |
+|----------|--------------|---------------------------------------------------|
+|          |              |                                                   |
 
 ## Design-Notizen
 <Betroffene Module, Datenfluss, Annahmen (als `Annahme:` markieren). Größere Entscheidungen als ADR in specs/decisions/.>

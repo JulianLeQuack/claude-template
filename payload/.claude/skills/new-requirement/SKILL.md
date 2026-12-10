@@ -19,4 +19,4 @@ Führe diese Schritte der Reihe nach aus und delegiere jeden an den genannten Su
 5. **Review** → Subagent `reviewer`. Gibt es Befunde, zurück zu Schritt 3 und danach Schritt 4 wiederholen.
 6. **PR öffnen** gegen den Default-Branch, mit dem Inhalt von `.github/pull_request_template.md`: REQ-IDs, Spec-Änderung, Testnachweis-Tabelle aus Schritt 4, Review-Ergebnis.
 
-Danach kümmert sich CI um Lint, Tests, Traceability und Sicherheits-Scans. Schlägt dort etwas fehl, behebe die Ursache und schwäche keine Checks ab.
+Danach kümmert sich CI um `make check`, CVE-Scans (OSV-Scanner, Dependency Review) und Code-Scans (CodeQL). Schlägt dort etwas fehl, behebe die Ursache und schwäche keine Checks ab. Eine gemeldete Schwachstelle in einer Abhängigkeit behebst du per Update; ist keins verfügbar, beschreibst du das Risiko im PR und fragst den Nutzer.
