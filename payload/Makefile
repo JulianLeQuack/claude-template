@@ -2,20 +2,20 @@
 # Beim Einrichten trägt Claude für jedes Target die Befehle des konkreten Stacks ein.
 # Ein Target, das noch "todo" aufruft, ist nicht konfiguriert und schlägt absichtlich fehl.
 .RECIPEPREFIX = >
-.PHONY: setup lint format-check test acceptance build traceability check
+.PHONY: setup lint format-check test acceptance build spec-check check
 
 todo = echo "Makefile-Target '$@' ist noch nicht konfiguriert (siehe CLAUDE.md, Abschnitt Befehle)" >&2; exit 1
 
-setup:          ## Abhängigkeiten installieren
+setup:          ## Abhängigkeiten installieren (reproduzierbar, aus dem Lockfile)
 > @$(todo)
 
-lint:           ## statische Analyse
+lint:           ## statische Analyse inkl. Typprüfung, Warnungen sind Fehler
 > @$(todo)
 
 format-check:   ## Formatierung prüfen, ohne zu ändern
 > @$(todo)
 
-test:           ## Unit- und Integrationstests
+test:           ## Unit-, Eigenschafts- und Integrationstests, mit Coverage-Grenze
 > @$(todo)
 
 acceptance:     ## Akzeptanztests: Nutzerszenarien aus den Specs automatisiert (UI, API oder CLI)
@@ -24,7 +24,7 @@ acceptance:     ## Akzeptanztests: Nutzerszenarien aus den Specs automatisiert (
 build:          ## auslieferbares Artefakt bauen
 > @$(todo)
 
-traceability:   ## jedes aktive Requirement hat einen Test
-> @python3 scripts/check_traceability.py
+spec-check:     ## Specs gültig, jedes aktive Requirement und jeder behobene Bug hat einen Test
+> @python3 scripts/check_specs.py
 
-check: lint format-check test acceptance traceability  ## alles, was vor einem PR grün sein muss
+check: spec-check lint format-check test acceptance build  ## alles, was vor einem PR grün sein muss

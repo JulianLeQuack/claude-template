@@ -1,7 +1,8 @@
 name: CI
 # Deterministic checks without Claude: costs GitHub Actions minutes (free on public repos),
 # no Claude tokens. Stack-independent: everything runs through the Makefile.
-# Make both jobs "required status checks" in the branch protection rules of main.
+# Actions are pinned to full commit SHAs (Dependabot keeps them current).
+# Required status checks for main: "Spec check", "Change scope", "Lint, tests, acceptance, build".
 on:
   pull_request:
   push:
@@ -15,22 +16,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  traceability:
-    name: Spec traceability
+  spec-check:
+    name: Spec check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - run: make traceability
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: make spec-check
+
+  change-scope:
+    name: Change scope
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Behaviour changes need a spec change
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 scripts/check_change_scope.py --base "origin/$BASE_REF" --title "$PR_TITLE" --author "$PR_AUTHOR"
 
   check:
     name: Lint, tests, acceptance, build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       # >>> TOOLCHAIN: filled in once during project setup with the setup action(s)
-      # for this stack, e.g. actions/setup-node, actions/setup-java, actions/setup-python,
-      # actions/setup-go, plus caching. Leave empty if ubuntu-latest already has everything.
+      # for this stack (pinned to a full commit SHA with a version comment), e.g.
+      # actions/setup-node, actions/setup-java, actions/setup-python, actions/setup-go,
+      # plus caching. Leave empty if ubuntu-latest already has everything.
       # <<< TOOLCHAIN
       - run: make setup
       - run: make lint

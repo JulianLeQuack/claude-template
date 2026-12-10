@@ -11,8 +11,9 @@ Du liest dieses Setup-Repo nur. Du committest nie hinein und pushst nie dorthin.
 | `.github/workflows/ci.yml`, Block `TOOLCHAIN`, ggf. `runs-on` | Setup-Actions für den Stack; `macos-latest` nur, wenn der Build macOS braucht (z. B. iOS) |
 | `.github/workflows/security.yml`, Block `CODEQL` | CodeQL-Sprache(n), ggf. `build-mode` |
 | `.github/dependabot.yml`, Block `ECOSYSTEMS` | ein Eintrag pro Paketmanager |
-| `CLAUDE.md` | Projektname, Stack, wie Akzeptanztests laufen |
+| `CLAUDE.md` | Projektname, Stack, wie Akzeptanztests laufen, Coverage-Grenze |
 | `specs/product.md` | Produktbild aus dem Interview |
+| `specs/constitution.md`, Abschnitt "Projektspezifische Artikel" | nur wenn das Interview harte Vorgaben ergibt (Datenschutz, Kompatibilität, Barrierefreiheit) |
 
 Alles andere übernimmst du unverändert.
 
@@ -27,21 +28,29 @@ Alles andere übernimmst du unverändert.
 2. **Kopieren**: Alle Dateien aus `payload/` in die Wurzel des Ziel-Repos, Pfade beibehalten. Vorhandene Dateien nie überschreiben, sondern zusammenführen und das im PR erwähnen. Nichts aus `playbook/` kopieren, keinen Verweis auf das Setup-Repo anlegen.
 3. **Stack eintragen** an den Stellen oben:
    - Jedes Make-Target muss wirklich etwas prüfen. Nie mit `true` oder `exit 0` überbrücken.
+   - `lint`: mit Typprüfung, wo der Stack sie hat, und Warnungen als Fehler.
+   - `test`: mit Coverage-Messung und einer Grenze, die für neuen Code realistisch ist (Standard 80 % Zeilen); die Grenze in `CLAUDE.md` eintragen. Eine Bibliothek für eigenschaftsbasierte Tests des Stacks einbinden (z. B. fast-check, Hypothesis, jqwik, Kotest, proptest, gopter) und in `CLAUDE.md` nennen.
+   - `setup`: Abhängigkeiten nur aus dem Lockfile, ohne Versionen stillschweigend anzuheben (z. B. `npm ci` statt `npm install`).
    - `acceptance`: die Nutzerszenarien automatisiert, so nah am echten Einsatz wie in einer Linux-VM möglich (Browser-Automatisierung für Web, API-Aufrufe für Services, CLI-Aufrufe für Tools, Robolectric oder Compose-Tests auf der JVM für Android, Widget-Tests für Flutter). Was nicht geht, steht in `CLAUDE.md` unter "Wie Akzeptanztests laufen".
    - Minimales Gerüst, falls das Repo leer ist: gerade genug, dass jedes Make-Target einmal grün läuft (Lint-Konfiguration, ein Test, ein Build). Keine Features.
    - **Lockfiles**: Der OSV-Scanner findet Schwachstellen nur über Lockfiles. Stell sicher, dass der Stack eins erzeugt und es committet wird (z. B. `package-lock.json`, `poetry.lock`, `go.sum`, Gradle Dependency Locking).
    - **CodeQL**: Unterstützt CodeQL die Sprache nicht, entferne den Job `codeql` und nenn das im PR. Das ist keine Abschwächung, sondern nicht verfügbar.
-   - Findet `scripts/check_traceability.py` die Tests nicht über die Namenserkennung, stell das Target `traceability` auf `--tests <verzeichnisse>` um.
-4. **Produkt-Spec**: `specs/product.md` aus dem Interview füllen. Die erste Version als Feature-Specs in `specs/features/` anlegen, jedes Requirement mit `Status: draft`. `specs/features/example.md` löschen.
+   - Findet `scripts/check_specs.py` die Tests nicht über die Namenserkennung, stell das Target `spec-check` auf `--tests <verzeichnisse>` um.
+   - Neue Setup-Actions im Block `TOOLCHAIN` auf den vollständigen Commit-SHA pinnen, mit Versionskommentar (`uses: owner/action@<40-stelliger-SHA> # vX.Y.Z`). SHA über `git ls-remote https://github.com/<owner>/<action> refs/tags/<tag>` ermitteln.
+4. **Produkt und Specs**: `specs/product.md` aus dem Interview füllen, einschließlich Bauplan. Für jedes Feature der ersten Version `specs/features/<feature>/spec.md` nach `specs/_templates/spec.md` anlegen: Requirements mit EARS-Kriterien inklusive Fehlerfällen, `Status: draft`, Unklares als `[KLÄREN: …]`. Qualitätsanforderungen aus dem Interview als `specs/features/quality/spec.md`. Kein design.md und tasks.md: Das entsteht pro Feature im Skill `/new-requirement`.
 5. **Prüfen**: `make setup` und `make check`. Ergebnis ehrlich berichten. `grep -rn "TODO-set-during-setup" .` und `grep -rniE "setup-repo|claude-template|playbook|payload" .` dürfen nichts finden.
-6. **PR** `chore: Spec-driven Setup` öffnen, nicht mergen. Beschreibung: Stack mit Begründung, eingetragene Befehle, Ergebnis von `make check`, Annahmen aus dem Interview, was nicht automatisiert prüfbar ist.
+6. **PR** `chore: spec-driven setup` öffnen, nicht mergen. Beschreibung: Stack mit Begründung, eingetragene Befehle, Ergebnis von `make check`, Annahmen aus dem Interview, was nicht automatisiert prüfbar ist.
 
 ## Phase 3: Übergabe
 Dein Abschlussbericht an die Projekt-Unterhaltung enthält:
 1. Link zum PR und die Bitte an den Nutzer, ihn zu prüfen und zu mergen. **Erst nach dem Merge** kennen neue Threads die Agents und Skills.
 2. **Projektanweisungen**: den Text aus `playbook/PROJECT_INSTRUCTIONS.md` mit ausgefüllten Platzhaltern und der Antwort zur Spec-Freigabe. Bitte den Koordinator, ihn als Projektanweisungen zu übernehmen.
-3. **Bauplan**: die Feature-Specs aus Phase 2 in sinnvoller Reihenfolge. Jedes Feature wird nach dem Merge ein eigener Thread mit dem Skill `/new-requirement`. Höchstens zwei Threads parallel.
-4. **Manuelle Schritte** für den Nutzer: Branch Protection mit den Required Checks `Spec traceability` und `Lint, tests, acceptance, build`, Dependabot alerts und security updates einschalten, und claude-template aus dem Projekt-Context entfernen, damit spätere Threads es nicht mehr laden.
+3. **Bauplan**: die Feature-Specs aus Phase 2 in der Reihenfolge aus product.md, mit den offenen `[KLÄREN]`-Fragen je Feature. Jedes Feature wird nach dem Merge ein eigener Thread mit dem Skill `/new-requirement`. Höchstens zwei Threads parallel, und nur Features ohne gegenseitige Abhängigkeit.
+4. **Manuelle Schritte** für den Nutzer:
+   - Branch Protection für den Default-Branch: "Require a pull request", "Require status checks" mit `Spec check`, `Change scope`, `Lint, tests, acceptance, build`, `Secret scan (Gitleaks)` und dem OSV-Job, dazu "Require branches to be up to date".
+   - Settings > Actions > General: "Require actions to be pinned to a full-length commit SHA" einschalten.
+   - Dependabot alerts und security updates einschalten; bei öffentlichen Repos zusätzlich Secret scanning mit Push protection.
+   - claude-template aus dem Projekt-Context entfernen, damit spätere Threads es nicht mehr laden.
 
 ## Grenzen der Cloud-Umgebung
 Cloud-Threads laufen auf Ubuntu x86_64 ohne GPU. Vorinstalliert sind unter anderem Python, Node, Java 21 mit Gradle und Maven, Go, Rust, C/C++, Ruby, PHP, Docker, PostgreSQL, Redis und Chrome. Anderes kann ein Setup-Script nachinstallieren, sofern die Quelle in der Netzwerk-Allowlist ist.

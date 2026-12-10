@@ -1,15 +1,16 @@
 ---
 name: bugfix
-description: Workflow for bugs from user acceptance tests or production - reproduce with a failing test, fix, verify, review, open PR, and update the spec if the bug reveals a spec gap. Use whenever the user reports a bug, error, screenshot of wrong behaviour or failing scenario.
+description: Workflow for bugs from user acceptance tests or production - describe current, expected and unchanged behaviour, reproduce with failing tests, find the root cause, fix, verify, review, open PR, and close spec gaps. Use whenever the user reports a bug, error, screenshot of wrong behaviour or failing scenario.
 argument-hint: "<Bugbeschreibung, ggf. Screenshot>"
 ---
 
 Bug: $ARGUMENTS
 
-1. **Einordnen**: Finde die betroffenen REQ-IDs in specs/features/. Vergib eine Bug-Kennung `BUG-<n>` (nächste freie Nummer in der Änderungshistorie der Spec).
-2. **Reproduzieren** → Subagent `test-engineer`, Modus B: fehlschlagender Regressionstest. Lässt sich der Bug nicht reproduzieren, beschreibe, was du versucht hast, und frag den Nutzer nach Details.
-3. **Spec-Lücke?** Wenn die Spec das richtige Verhalten nicht eindeutig festlegt → Subagent `spec-architect` ergänzt Akzeptanzkriterium und Änderungshistorie. Sonst nur einen Eintrag in der Änderungshistorie: `BUG-<n>: <Kurzbeschreibung>`.
-4. **Fix** → Subagent `implementer`. Bei schwierigen Ursachen (Nebenläufigkeit, unklarer Root Cause) mit Modell `opus`.
-5. **Verifikation** → `test-engineer`, Modus C, inklusive des ursprünglichen Nutzer-Szenarios.
-6. **Review** → `reviewer`.
-7. **PR** mit Template, Titel `fix(BUG-<n>): …`, mit Reproduktionsschritten und Testnachweis.
+1. **Beschreiben**: Nächste freie Nummer aus `specs/bugs/` nehmen und `specs/bugs/BUG-<n>-<kurz>.md` nach `specs/_templates/bug.md` anlegen: Reproduktion, Ist, Soll, Unverändertes Verhalten, betroffene REQ-IDs. Fehlen Informationen für die Reproduktion, frag den Nutzer gezielt. Branch `fix/BUG-<n>-<kurz>`, Commit `docs(bug): BUG-<n> …`.
+2. **Reproduzieren** → `test-engineer`, Modus B: fehlschlagender Test für das Soll-Verhalten, grüne Tests für das unveränderte Verhalten. Lässt sich der Bug nicht reproduzieren, beschreibe, was du versucht hast, und frag den Nutzer.
+3. **Ursache finden**: Root Cause im Code bestimmen, nicht nur das Symptom; in die Bug-Datei schreiben. Bei schwierigen Ursachen (Nebenläufigkeit, Zustand, unklare Datenlage) über `implementer` mit Modell-Override `opus`.
+4. **Spec-Lücke?** Legt die Spec das richtige Verhalten nicht eindeutig fest → `spec-architect` ergänzt das Kriterium (Modus SPEC und KLÄREN) und vermerkt es in der Bug-Datei.
+5. **Fix** → `implementer`. Commit `fix(BUG-<n>): …`.
+6. **Verifizieren** → `test-engineer`, Modus C, inklusive des ursprünglichen Nutzer-Szenarios und des unveränderten Verhaltens. Dann Bug-Datei auf `Status: fixed`.
+7. **Review** → `reviewer`, Modus REVIEW.
+8. **PR** mit Template, Titel `fix(BUG-<n>): …`, mit Reproduktionsschritten, Ursache und Testnachweis.

@@ -9,10 +9,23 @@ Siehe `playbook/START_PROMPT.md`. Kurz: leeres Repo anlegen, Projekt mit diesem 
 
 Projects sind eine öffentliche Beta und werden für Pro schrittweise freigeschaltet. Fehlt der Menüpunkt, gibt es eine Warteliste. Bis dahin funktionieren die Skills `/new-requirement` und `/bugfix` auch in normalen Cloud-Sessions.
 
+## Was das Template absichert
+| Ebene | Mechanismus | Erzwungen durch |
+|---|---|---|
+| Grundsätze | `specs/constitution.md` (Test zuerst, Fehlerfälle, Einfachheit, Sicherheit, keine abgeschwächten Prüfungen) | Reviewer-Agent |
+| Spec-Qualität | EARS-Kriterien, `[KLÄREN]`-Marker, Status `draft → approved → active`, Prüfliste | `make spec-check` in CI |
+| Was vs. Wie | getrennte `spec.md`, `design.md`, `tasks.md` je Feature | Reviewer-Agent (Analyse) |
+| Rückverfolgbarkeit | jeder Test nennt REQ- oder BUG-ID; aktive REQs und behobene Bugs ohne Test = Fehler | `make spec-check` in CI |
+| Verhalten nur mit Spec | `feat`/`fix` ohne Spec-Änderung wird abgelehnt | `Change scope` in CI |
+| Bugs | Ist, Soll, Unverändert; Regressionstests für Soll und Unverändert | `make spec-check` in CI |
+| Codequalität | Lint mit Typprüfung, Coverage-Grenze, eigenschaftsbasierte Tests | `make check` in CI |
+| Sicherheit | OSV-Scanner, Gitleaks, Dependency Review, CodeQL, Dependabot, SHA-gepinnte Actions, minimale Token-Rechte | `security.yml` |
+
 ## GitHub (einmal pro Projekt)
-- **Settings > Branches**: Branch Protection für den Default-Branch mit "Require a pull request" und als Required Checks `Spec traceability`, `Lint, tests, acceptance, build` und die OSV-Jobs aus `security.yml`.
-- **Settings > Code security**: Dependabot alerts und security updates einschalten.
-- Private Repos: CodeQL und Dependency Review laufen nur mit GitHub Advanced Security und sind bei privaten Repos deshalb deaktiviert. OSV-Scanner und Dependabot laufen immer.
+- **Settings > Branches**: Branch Protection für den Default-Branch mit "Require a pull request", "Require branches to be up to date" und als Required Checks `Spec check`, `Change scope`, `Lint, tests, acceptance, build`, `Secret scan (Gitleaks)` und der OSV-Job.
+- **Settings > Actions > General**: "Require actions to be pinned to a full-length commit SHA".
+- **Settings > Code security**: Dependabot alerts und security updates; bei öffentlichen Repos Secret scanning mit Push protection.
+- Private Repos: CodeQL und Dependency Review laufen nur mit GitHub Advanced Security und sind bei privaten Repos deshalb deaktiviert. OSV-Scanner, Gitleaks (bei persönlichen Konten ohne Lizenz) und Dependabot laufen immer.
 
 ## Projekteinstellungen in Claude
 - Coordinator: **Sonnet**. Er verteilt nur Aufgaben.
@@ -26,12 +39,12 @@ Projects sind eine öffentliche Beta und werden für Pro schrittweise freigescha
 ## Welche Modelle wofür
 | Aufgabe | Modell | Grund |
 |---|---|---|
-| Spec, Design, Testszenarien (`spec-architect`) | Opus, high | Fehler in der Spec kosten später am meisten Korrekturschleifen. |
+| Spec, Klärung, Design, Aufgaben (`spec-architect`) | Opus, high | Fehler in der Spec kosten später am meisten Korrekturschleifen. |
 | Tests schreiben, ausführen, Szenarien durchspielen (`test-engineer`) | Sonnet, medium | Durch die Akzeptanzkriterien klar umrissen |
 | Implementierung (`implementer`) | Sonnet, medium | Mit guter Spec und roten Tests klar abgegrenzt. Bei Bedarf Eskalation auf Opus. |
-| Review gegen die Spec (`reviewer`) | Opus, high | Liest nur Diff und Spec, wenig Tokens, viel Urteilsvermögen |
+| Analyse vor der Umsetzung, Review danach (`reviewer`) | Opus, high | Liest nur Specs und Diff, wenig Tokens, viel Urteilsvermögen; findet Lücken, bevor Code entsteht |
 | Koordination | Sonnet | Verteilt nur Aufgaben |
-| Formatierung, CVEs, Abhängigkeiten | kein Modell | GitHub Actions und Dependabot |
+| Formatierung, Spec-Regeln, CVEs, Secrets, Abhängigkeiten | kein Modell | GitHub Actions und Dependabot |
 
 ## Was nicht greift
 In Cloud-Threads werden `.claude/settings.json`-Hooks und Berechtigungsregeln nicht angewendet. Die Pflicht "Tests vor dem PR" ist deshalb über Anweisungen plus Required Checks in GitHub abgesichert, nicht über Hooks.
