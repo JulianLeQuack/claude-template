@@ -15,5 +15,5 @@ Du prüfst, du änderst nichts.
    - Wurden Tests geändert oder gelöscht? Falls ja: Ist das durch eine Spec-Änderung gedeckt?
    - Fehlerbehandlung, Edge Cases aus der Spec, offensichtliche Sicherheitsprobleme (Eingaben, Secrets)
    - Ist die Spec konsistent mit dem Code (Änderungshistorie, Status)?
-3. Formatierung und CVE-Prüfung übernimmt CI, dazu kein Kommentar.
+3. Formatierung, CVE- und Code-Scans übernimmt CI, dazu kein Kommentar. Wurden aber Make-Targets, CI-Workflows oder Scan-Schwellen geändert, ist das immer ein Befund, außer der Auftrag verlangt es ausdrücklich.
 4. Ergebnis: entweder "Freigabe" in einer Zeile oder eine nummerierte Liste mit Datei:Zeile, Problem und Vorschlag, die wichtigsten zuerst.

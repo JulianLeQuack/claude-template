@@ -2,14 +2,17 @@
 # In repo settings also enable "Dependabot alerts" and "Dependabot security updates".
 version: 2
 updates:
-  - package-ecosystem: npm # adjust to your stack
-    directory: "/"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
+  # >>> ECOSYSTEMS: added during project setup, one entry per package manager in this repo
+  # (e.g. npm, gradle, maven, pip, gomod, cargo, nuget, bundler, composer, docker), like:
+  # - package-ecosystem: <ecosystem>
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly
+  #   open-pull-requests-limit: 5
+  #   groups:
+  #     minor-and-patch:
+  #       update-types: [minor, patch]
+  # <<< ECOSYSTEMS
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

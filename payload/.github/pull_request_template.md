@@ -8,11 +8,12 @@
 ## Testnachweis (vor dem PR ausgeführt)
 | Prüfung | Ergebnis | Nachweis |
 |---------|----------|----------|
-| Lint / Format | | |
-| Unit-Tests | | |
-| E2E-Tests (desktop + mobile) | | |
-| Traceability | | |
-| Browser-Szenarien aus der Spec | | Screenshots / Beschreibung |
+| `make lint` / `make format-check` | | |
+| `make test` | | |
+| `make acceptance` | | |
+| `make traceability` | | |
+| Weitere Szenarien aus der Spec | | Ausgaben / Screenshots / Beschreibung |
+| Nicht geprüft (und warum) | | |
 
 ## Review
 <Ergebnis des reviewer-Agents: Freigabe oder behobene Punkte>

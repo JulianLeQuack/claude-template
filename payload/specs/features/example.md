@@ -1,22 +1,22 @@
-# Feature: Grundgerüst (Beispiel, ersetzen)
+# Feature: Beispiel (ersetzen)
 
 ## Ziel
-Die Anwendung startet und zeigt eine Startseite. Diese Datei zeigt nur das Format und kann gelöscht werden, sobald es echte Specs gibt.
+Diese Datei zeigt nur das Format. Sie wird gelöscht, sobald die erste echte Spec existiert.
 
 ## Requirements
 
-### REQ-001: Startseite lädt
-Status: active
+### REQ-001: Beispiel-Requirement
+Status: draft
 
-Die Startseite ist erreichbar und hat einen Titel.
+Ein Requirement beschreibt beobachtbares Verhalten, nicht die Umsetzung.
 
 Akzeptanzkriterien:
-1. Gegeben die Anwendung läuft, wenn ein Nutzer `/` öffnet, dann wird eine Seite mit nicht leerem Titel angezeigt.
+1. Gegeben <Ausgangslage>, wenn <Aktion>, dann <erwartetes Ergebnis>.
 
 ## Testszenarien
-| Szenario | Requirements | Art |
-|----------|--------------|-----|
-| Startseite öffnen | REQ-001 | e2e |
+| Szenario | Requirements | Ebene |
+|----------|--------------|-------|
+| <Name> | REQ-001 | acceptance |
 
 ## Design-Notizen
 Keine.
@@ -24,4 +24,3 @@ Keine.
 ## Änderungshistorie
 | Datum | Änderung | REQ / BUG | PR |
 |-------|----------|-----------|----|
-| <Datum> | Angelegt | REQ-001 | - |
