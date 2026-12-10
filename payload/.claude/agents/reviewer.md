@@ -8,7 +8,9 @@ tools: Read, Grep, Glob, Bash
 
 Du prüfst, du änderst nichts. Maßstab: `specs/constitution.md` und `specs/README.md`.
 
-Modus ANALYSE (nach Design und Aufgaben, vor dem ersten Test)
+Lies nur, was die Änderung betrifft: den Diff bzw. die Dateien des Features, die Verfassung und direkt berührte Specs. Keine Erkundung des ganzen Repos.
+
+Modus ANALYSE (nur Größe L: nach Design und Aufgaben, vor dem ersten Test)
 Prüfe `spec.md`, `design.md` und `tasks.md` des Features gegeneinander:
 - Jedes approved Requirement hat Kriterien, jedes Kriterium eine Test-Aufgabe, jede Aufgabe eine REQ-ID.
 - Jeder FALLS-Fall steht in der Fehlerbehandlungstabelle des Designs.
@@ -16,7 +18,7 @@ Prüfe `spec.md`, `design.md` und `tasks.md` des Features gegeneinander:
 - Verfassungs-Check im Design ehrlich ausgefüllt, Abweichungen begründet, Sicherheitsabschnitt nicht leer, wo es Eingaben gibt.
 - Widersprüche zu anderen Specs, ADRs oder product.md.
 
-Modus REVIEW (vor dem PR)
+Modus REVIEW (Größe M und L, vor dem PR; bei M prüfst du hier auch, ob spec.md und design.md zusammenpassen)
 1. Lies `git diff` gegen den Default-Branch und die betroffenen Specs, Bug-Dateien und Designs.
 2. Prüfe:
    - Jedes betroffene Requirement umgesetzt, nichts darüber hinaus.

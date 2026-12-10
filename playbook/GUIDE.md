@@ -36,15 +36,32 @@ Projects sind eine öffentliche Beta und werden für Pro schrittweise freigescha
 - Neue Anforderung oder UAT-Bug mit Screenshot in die Projekt-Unterhaltung schreiben.
 - Pull Requests erscheinen im Overview unter **Ready for review**. Threads beheben fehlschlagende CI-Checks selbst (Auto-Fix).
 
+## Aufwand pro Änderung (Pro-Abo)
+Jede Änderung bekommt eine Größe; davon hängt ab, wie viele Agents laufen. Spec, Test zuerst, `make check` und alle CI-Scans gelten immer.
+
+| Größe | Typisch | Agents | Opus-Aufrufe |
+|---|---|---|---|
+| S | Bugfix mit klarer Ursache, Textänderung, zusätzlicher Fehlerfall | keine, der Thread arbeitet allein | 0 |
+| M | neues Feature im bestehenden Aufbau | `spec-architect` (Spec + Design in einem Durchgang), `reviewer` | 2 |
+| L | neue Abhängigkeit, Datenmodell, Login, personenbezogene Daten, neues Teilsystem | alle, inkl. Analyse vor dem Code | 4 bis 5 |
+
+Die meisten Change Requests und UAT-Bugs sind S. Mit "als S" oder "als L" in deiner Nachricht überschreibst du die Einschätzung.
+
 ## Welche Modelle wofür
 | Aufgabe | Modell | Grund |
 |---|---|---|
-| Spec, Klärung, Design, Aufgaben (`spec-architect`) | Opus, high | Fehler in der Spec kosten später am meisten Korrekturschleifen. |
-| Tests schreiben, ausführen, Szenarien durchspielen (`test-engineer`) | Sonnet, medium | Durch die Akzeptanzkriterien klar umrissen |
-| Implementierung (`implementer`) | Sonnet, medium | Mit guter Spec und roten Tests klar abgegrenzt. Bei Bedarf Eskalation auf Opus. |
-| Analyse vor der Umsetzung, Review danach (`reviewer`) | Opus, high | Liest nur Specs und Diff, wenig Tokens, viel Urteilsvermögen; findet Lücken, bevor Code entsteht |
-| Koordination | Sonnet | Verteilt nur Aufgaben |
+| Thread selbst (alles bei S, Tests und Code bei M) | Sonnet, medium | klar abgegrenzt durch Spec und Tests |
+| Spec und Design (`spec-architect`) | Opus, high | Fehler in der Spec kosten später am meisten Korrekturschleifen |
+| Review vor dem PR, Analyse bei L (`reviewer`) | Opus, high | liest nur Specs und Diff, wenig Tokens, viel Urteilsvermögen |
+| Tests und Implementierung als eigene Agents (`test-engineer`, `implementer`) | Sonnet, medium | nur bei L, damit große Änderungen sauber getrennt bleiben |
+| Koordination | Sonnet | verteilt nur Aufgaben |
 | Formatierung, Spec-Regeln, CVEs, Secrets, Abhängigkeiten | kein Modell | GitHub Actions und Dependabot |
+
+## Verbrauch im Blick behalten
+- **Project settings > Usage** zeigt den Verbrauch pro Thread.
+- Höchstens zwei Threads parallel; bei knappem Kontingent einer.
+- Threads, die einen PR beobachten, wachen bei CI-Fehlern wieder auf. Die Regeln begrenzen das auf zwei Korrekturversuche.
+- Für neue Arbeit einen frischen Thread statt eines alten, lange inaktiven.
 
 ## Was nicht greift
 In Cloud-Threads werden `.claude/settings.json`-Hooks und Berechtigungsregeln nicht angewendet. Die Pflicht "Tests vor dem PR" ist deshalb über Anweisungen plus Required Checks in GitHub abgesichert, nicht über Hooks.

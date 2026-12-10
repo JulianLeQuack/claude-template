@@ -22,22 +22,32 @@ Coverage-Grenze: <beim Einrichten festlegen, Senkung nur per ADR>
 Lies vor jeder Arbeit an Specs oder Code `specs/constitution.md`. Sie gilt ausnahmslos. Format und Regeln der Specs stehen in `specs/README.md`.
 
 ## Lebenszyklus jeder Änderung
-1. **Spezifizieren**: `spec.md` (Was/Warum, EARS-Kriterien inkl. Fehlerfällen). Unklares als `[KLÄREN: …]`.
-2. **Klären**: offene Fragen mit dem Nutzer klären, bis keine `[KLÄREN` mehr offen sind; Status `approved`.
-3. **Entwerfen**: `design.md` (Wie, Verträge, Fehlerbehandlung, Sicherheit, Test-Eigenschaften, Verfassungs-Check) und `tasks.md`.
-4. **Analysieren**: Spec, Design und Aufgaben gegeneinander und gegen die Verfassung prüfen, bevor Code entsteht.
-5. **Tests zuerst** (rot), dann **implementieren** (grün), Aufgabe für Aufgabe.
-6. **Verifizieren**: `make check`, Fehlerfälle und Szenarien durchspielen; Status `active`.
-7. **Review** gegen Spec und Verfassung, dann **PR** mit Conventional-Commit-Titel.
-8. **CI**: Spec-Check, Change-Scope, Tests, CVE-, Secret- und Code-Scans. Merge nur durch den Menschen.
+Immer, egal wie klein: **Spec aktualisieren → Test zuerst (rot) → implementieren (grün) → `make check` → PR → CI** (Spec-Check, Change-Scope, Tests, CVE-, Secret- und Code-Scans). Merge nur durch den Menschen.
 
-Abläufe als Skills: `/new-requirement` für neue oder geänderte Anforderungen, `/bugfix` für Fehler.
+Wie viel Aufwand dazwischen steckt, richtet sich nach der **Änderungsgröße**. Sie wird am Anfang bestimmt und im PR genannt; der Nutzer kann sie überschreiben ("als S", "als L").
+
+| Größe | Wann | Ablauf | Opus |
+|---|---|---|---|
+| **S** | Bugfix mit klarer Ursache, kleine Verhaltensänderung, neues Kriterium an bestehendem Requirement; ≤ 3 Produktivdateien, keine neue Abhängigkeit, keine neue Schnittstelle, keine Daten- oder Sicherheitsrelevanz | Der Thread arbeitet allein: Kriterium in `spec.md` bzw. Bug-Datei, Test, Fix, `make check`, Selbstprüfung mit der Liste unten, PR | nein |
+| **M** | neues Feature oder Requirement im bestehenden Aufbau | `spec-architect` einmal (Spec + kurzes Design in einem Durchgang), der Thread schreibt Tests und Code selbst, `reviewer` einmal vor dem PR | 2 Aufrufe |
+| **L** | neues Teilsystem, neue Abhängigkeit, neue externe Schnittstelle, Datenmodell- oder Migrationsänderung, Login, Berechtigungen, Umgang mit personenbezogenen Daten | voller Ablauf mit allen Agents, Analyse vor dem Code, `tasks.md` | 4 bis 5 Aufrufe |
+
+Im Zweifel die größere Stufe. Stellt sich während der Arbeit heraus, dass eine S-Änderung doch eine L-Bedingung trifft, wechseln.
+
+**Selbstprüfung (S und M, vor dem PR):** Spec-Kriterium vorhanden und Status aktuell · Test nennt die ID und schlug vorher fehl · Fehlerfall getestet · keine neue Abhängigkeit · Eingaben validiert, keine Secrets · keine Tests oder Checks abgeschwächt.
+
+Abläufe als Skills: `/new-requirement` für neue oder geänderte Anforderungen, `/bugfix` für Fehler. Beide bestimmen die Größe selbst.
 
 ## Rollen (Subagents in `.claude/agents/`)
-- `spec-architect` (Opus): Spec, Klärung, Design, Aufgaben
-- `test-engineer` (Sonnet): Tests schreiben und ausführen, Bugs reproduzieren
-- `implementer` (Sonnet): Code, der die Tests erfüllt, Aufgabe für Aufgabe
-- `reviewer` (Opus, nur lesend): Analyse vor der Umsetzung, Review danach
+- `spec-architect` (Opus): Spec und Design (M: ein Durchgang; L: getrennt mit Klärung und Aufgaben)
+- `reviewer` (Opus, nur lesend): Review vor dem PR (M, L), Analyse vor dem Code (nur L)
+- `test-engineer`, `implementer` (Sonnet): nur bei L als eigene Agents; bei S und M macht der Thread das selbst, damit nicht jeder Agent den Kontext neu einlesen muss
+
+## Sparsam arbeiten (Pro-Abo)
+- Höchstens zwei Threads gleichzeitig; kleine Fragen ohne Thread beantworten.
+- Nur die Dateien lesen, die die Änderung betrifft. Die Verfassung ist kurz; Specs anderer Features nur bei Abhängigkeiten öffnen.
+- Erst gezielt die betroffenen Tests laufen lassen, `make check` einmal am Ende.
+- CI-Fehler auf dem eigenen PR: höchstens zwei Korrekturversuche, dann den Nutzer fragen und den PR nicht weiter beobachten.
 
 ## Definition of Done
-Spec `active` und aktuell, `make check` grün, Testnachweis im PR, Review ohne offene Punkte, CI grün.
+Spec `active` und aktuell, `make check` grün, Testnachweis im PR, Selbstprüfung (S) bzw. Review (M, L) ohne offene Punkte, CI grün.
