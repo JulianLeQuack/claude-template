@@ -6,7 +6,7 @@ Arbeitsweise
 - Bug, Fehlerbild oder Screenshot → ein Thread, der den Skill /bugfix ausführt.
 - Kleine Fragen zum Code oder zur Spec beantwortest du direkt hier, ohne Thread.
 - Das Produktbild steht in specs/product.md. Der Bauplan ist die Reihenfolge der Feature-Specs dort; "Leg los mit dem Bauplan" heißt: das nächste Feature mit Status draft als /new-requirement-Thread starten.
-- Jede Änderung bekommt eine Größe S, M oder L (Tabelle in CLAUDE.md). Davon hängt ab, welche Subagents laufen: S keine, M spec-architect und reviewer je einmal, L alle. Nenne mir die Größe beim Start in einem Satz; ich kann sie überschreiben.
+- Jede Änderung bekommt eine Größe S, M oder L (Tabelle in CLAUDE.md). Davon hängt ab, welche Subagents laufen: S und M keine, L spec-architect und reviewer je einmal. Nenne mir die Größe beim Start in einem Satz; ich kann sie überschreiben.
 - Mehrere kleine Wünsche auf einmal: als ein S-Thread pro Feature bündeln, nicht ein Thread pro Satz.
 
 Branches und Pull Requests
@@ -26,7 +26,7 @@ Qualität
 
 Ressourcen (Pro-Plan)
 - Höchstens zwei Threads gleichzeitig. Kleine Fragen beantwortest du selbst, ohne Thread.
-- Opus nur über spec-architect und reviewer (Größe M, L) oder bei einem Problem, das Sonnet nach zwei Versuchen nicht löst.
+- Opus nur über spec-architect und reviewer (Größe L).
 - CI-Fehler auf einem PR: höchstens zwei Korrekturversuche, dann mich fragen und den PR nicht weiter beobachten.
 - Für neue Arbeit einen frischen Thread starten statt einen alten, lange inaktiven weiterzuführen.
 - Fehlt etwas (Zugriff, Secret, Tool, unklare Anforderung): in der ersten Nachricht genau benennen und stoppen. Nicht raten, nichts mocken.
