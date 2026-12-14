@@ -22,7 +22,7 @@ Projects sind eine öffentliche Beta und werden für Pro schrittweise freigescha
 | Sicherheit | OSV-Scanner, Gitleaks, Dependency Review, CodeQL, Dependabot, SHA-gepinnte Actions, minimale Token-Rechte | `security.yml` |
 
 ## GitHub (einmal pro Projekt)
-- **Settings > Branches**: Branch Protection für den Default-Branch mit "Require a pull request", "Require branches to be up to date" und als Required Checks `Spec check`, `Change scope`, `Lint, tests, acceptance, build`, `Secret scan (Gitleaks)` und der OSV-Job.
+- **Settings > Branches**: Branch Protection für den Default-Branch mit "Require a pull request", "Require branches to be up to date" und als Required Checks `Spec check`, `Change scope`, `Lint, tests, acceptance, build`, `Secret scan (Gitleaks)` (läuft nur auf `main`, im PR übersprungen) und der OSV-Job.
 - **Settings > Actions > General**: "Require actions to be pinned to a full-length commit SHA".
 - **Settings > Code security**: Dependabot alerts und security updates; bei öffentlichen Repos Secret scanning mit Push protection.
 - Private Repos: CodeQL und Dependency Review laufen nur mit GitHub Advanced Security und sind bei privaten Repos deshalb deaktiviert. OSV-Scanner, Gitleaks (bei persönlichen Konten ohne Lizenz) und Dependabot laufen immer.
@@ -37,23 +37,23 @@ Projects sind eine öffentliche Beta und werden für Pro schrittweise freigescha
 - Pull Requests erscheinen im Overview unter **Ready for review**. Threads beheben fehlschlagende CI-Checks selbst (Auto-Fix).
 
 ## Aufwand pro Änderung (Pro-Abo)
-Jede Änderung bekommt eine Größe; davon hängt ab, wie viele Agents laufen. Spec, Test zuerst, `make check` und alle CI-Scans gelten immer.
+Jede Änderung bekommt eine Größe; davon hängt ab, wie viele Agents laufen. Spec, `make check` und die CI-Prüfungen gelten immer; Standard ist die kleinste passende Stufe.
 
 | Größe | Typisch | Agents | Opus-Aufrufe |
 |---|---|---|---|
-| S | Bugfix mit klarer Ursache, Textänderung, zusätzlicher Fehlerfall | keine, der Thread arbeitet allein | 0 |
-| M | neues Feature im bestehenden Aufbau | `spec-architect` (Spec + Design in einem Durchgang), `reviewer` | 2 |
-| L | neue Abhängigkeit, Datenmodell, Login, personenbezogene Daten, neues Teilsystem | alle, inkl. Analyse vor dem Code | 4 bis 5 |
+| S | Bugfix, Textänderung, zusätzlicher Fehlerfall (bis ca. 5 Dateien) | keine, der Thread arbeitet allein | 0 |
+| M | neues Feature im bestehenden Aufbau | keine, der Thread schreibt Spec, Tests und Code selbst | 0 |
+| L | Login und Rechte, externe Schnittstelle, Migration bestehender Daten, personenbezogene Daten | `spec-architect` (ein Durchgang), `reviewer` (vor dem PR) | 2 |
 
 Die meisten Change Requests und UAT-Bugs sind S. Mit "als S" oder "als L" in deiner Nachricht überschreibst du die Einschätzung.
 
 ## Welche Modelle wofür
 | Aufgabe | Modell | Grund |
 |---|---|---|
-| Thread selbst (alles bei S, Tests und Code bei M) | Sonnet, medium | klar abgegrenzt durch Spec und Tests |
-| Spec und Design (`spec-architect`) | Opus, high | Fehler in der Spec kosten später am meisten Korrekturschleifen |
-| Review vor dem PR, Analyse bei L (`reviewer`) | Opus, high | liest nur Specs und Diff, wenig Tokens, viel Urteilsvermögen |
-| Tests und Implementierung als eigene Agents (`test-engineer`, `implementer`) | Sonnet, medium | nur bei L, damit große Änderungen sauber getrennt bleiben |
+| Thread selbst (alles bei S und M, Tests und Code bei L) | Sonnet, medium | klar abgegrenzt durch Spec und Tests |
+| Spec und Design bei L (`spec-architect`) | Opus, high | Fehler in der Spec kosten später am meisten Korrekturschleifen |
+| Review vor dem PR bei L (`reviewer`) | Opus, high | liest nur Specs und Diff, wenig Tokens, viel Urteilsvermögen |
+| Tests und Implementierung als eigene Agents (`test-engineer`, `implementer`) | Sonnet, medium | nur auf ausdrücklichen Wunsch |
 | Koordination | Sonnet | verteilt nur Aufgaben |
 | Formatierung, Spec-Regeln, CVEs, Secrets, Abhängigkeiten | kein Modell | GitHub Actions und Dependabot |
 

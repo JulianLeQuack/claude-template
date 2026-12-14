@@ -47,7 +47,7 @@ Dein Abschlussbericht an die Projekt-Unterhaltung enthält:
 2. **Projektanweisungen**: den Text aus `playbook/PROJECT_INSTRUCTIONS.md` mit ausgefüllten Platzhaltern und der Antwort zur Spec-Freigabe. Bitte den Koordinator, ihn als Projektanweisungen zu übernehmen.
 3. **Bauplan**: die Feature-Specs aus Phase 2 in der Reihenfolge aus product.md, mit den offenen `[KLÄREN]`-Fragen je Feature. Jedes Feature wird nach dem Merge ein eigener Thread mit dem Skill `/new-requirement`. Höchstens zwei Threads parallel, und nur Features ohne gegenseitige Abhängigkeit.
 4. **Manuelle Schritte** für den Nutzer:
-   - Branch Protection für den Default-Branch: "Require a pull request", "Require status checks" mit `Spec check`, `Change scope`, `Lint, tests, acceptance, build`, `Secret scan (Gitleaks)` und dem OSV-Job, dazu "Require branches to be up to date".
+   - Branch Protection für den Default-Branch: "Require a pull request", "Require status checks" mit `Spec check`, `Change scope`, `Lint, tests, acceptance, build`, `Secret scan (Gitleaks)` (läuft nur auf `main`) und dem OSV-Job, dazu "Require branches to be up to date".
    - Settings > Actions > General: "Require actions to be pinned to a full-length commit SHA" einschalten.
    - Dependabot alerts und security updates einschalten; bei öffentlichen Repos zusätzlich Secret scanning mit Push protection.
    - claude-template aus dem Projekt-Context entfernen, damit spätere Threads es nicht mehr laden.
