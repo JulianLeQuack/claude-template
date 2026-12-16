@@ -27,4 +27,8 @@ build:          ## auslieferbares Artefakt bauen
 spec-check:     ## Specs gültig, jedes aktive Requirement und jeder behobene Bug hat einen Test
 > @python3 scripts/check_specs.py
 
-check: spec-check lint format-check test acceptance build  ## alles, was vor einem PR grün sein muss
+check:          ## alles, was vor einem PR grün sein muss; Ausgabe nur bei Fehlern
+> @log=$$(mktemp); for t in spec-check lint format-check test acceptance build; do \
+>   if $(MAKE) --no-print-directory $$t >$$log 2>&1; then echo "ok   $$t"; \
+>   else echo "FAIL $$t"; tail -n 60 $$log; rm -f $$log; exit 1; fi; \
+> done; rm -f $$log
