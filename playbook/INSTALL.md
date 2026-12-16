@@ -17,6 +17,19 @@ Du liest dieses Setup-Repo nur. Du committest nie hinein und pushst nie dorthin.
 
 Alles andere übernimmst du unverändert.
 
+## Varianten: voll oder lite
+Welche Variante gilt, klärt Frage 11 in `INTAKE.md`. Diese Anleitung beschreibt die volle Variante; für **lite** gelten zusätzlich die Abschnitte "Lite:" in den Phasen unten.
+
+| | voll | lite |
+|---|---|---|
+| Spec | `specs/` mit REQ-IDs, EARS, Status, Bug-Dateien, ADRs, Verfassung | eine `SPEC.md` mit Stichpunkten |
+| Tests | Test zuerst, REQ-ID im Testnamen, Coverage-Grenze, eigenschaftsbasierte Tests, Akzeptanztests | Tests für Logik und Fehlerfälle, Regressionstest bei Bugs; Coverage, Eigenschaftstests und Akzeptanztests optional |
+| CI | `Spec check`, `Change scope`, `Lint, tests, acceptance, build` | `Lint, tests, build` |
+| Sicherheit | `security.yml`, Dependabot | gleich |
+| Agents und Skills | `spec-architect`, `reviewer`, `test-engineer`, `implementer`, `/new-requirement`, `/bugfix` | keine; der Ablauf steht in `CLAUDE.md` |
+
+Lite ist ein Overlay: Aus `payload/` kommen nur `.gitignore`, `.github/dependabot.yml` und `.github/workflows/security.yml`, alles andere aus `payload-lite/`. Wächst ein Lite-Projekt (Login, personenbezogene Daten, mehrere Nutzer, längere Pflege), kann ein Thread später auf voll umstellen.
+
 ## Phase 1: Klären
 1. Ziel-Repo bestimmen: das Projekt-Repo, das nicht claude-template ist. Gibt es mehrere oder keins, frag nach.
 2. Ziel-Repo ansehen: leer, oder schon Code? Bestehender Code und Stack haben Vorrang vor jedem Vorschlag.
@@ -37,9 +50,11 @@ Alles andere übernimmst du unverändert.
    - **CodeQL**: Unterstützt CodeQL die Sprache nicht, entferne den Job `codeql` und nenn das im PR. Das ist keine Abschwächung, sondern nicht verfügbar.
    - Findet `scripts/check_specs.py` die Tests nicht über die Namenserkennung, stell das Target `spec-check` auf `--tests <verzeichnisse>` um.
    - Neue Setup-Actions im Block `TOOLCHAIN` auf den vollständigen Commit-SHA pinnen, mit Versionskommentar (`uses: owner/action@<40-stelliger-SHA> # vX.Y.Z`). SHA über `git ls-remote https://github.com/<owner>/<action> refs/tags/<tag>` ermitteln.
+   - **Lite:** Kopiert werden aus `payload/` nur `.gitignore`, `.github/dependabot.yml` und `.github/workflows/security.yml`, danach alle Dateien aus `payload-lite/` (Pfade beibehalten). Nichts aus `payload/specs/`, `payload/scripts/` oder `payload/.claude/`. Make-Targets `setup` `lint` `format-check` `test` `build`; die Regeln oben gelten, aber Coverage-Grenze und Bibliothek für eigenschaftsbasierte Tests nur, wenn der Nutzer sie will. `acceptance` nur auf Wunsch: dann Target anlegen und in `CHECKS` im Makefile aufnehmen. Kein `spec-check`.
 4. **Produkt und Specs**: `specs/product.md` aus dem Interview füllen, einschließlich Bauplan. Für jedes Feature der ersten Version `specs/features/<feature>/spec.md` nach `specs/_templates/spec.md` anlegen: Requirements mit EARS-Kriterien inklusive Fehlerfällen, `Status: draft`, Unklares als `[KLÄREN: …]`. Qualitätsanforderungen aus dem Interview als `specs/features/quality/spec.md`. Kein design.md und tasks.md: Das entsteht pro Feature im Skill `/new-requirement`.
+   **Lite:** Statt `specs/` nur `SPEC.md` aus dem Interview füllen: Worum es geht, erste Version in Reihenfolge, pro Feature ein paar Stichpunkte mit Fehlerfall, offene Fragen. Qualitätsanforderungen als Stichpunkte unter dem passenden Feature oder einem eigenen Abschnitt.
 5. **Prüfen**: `make setup` und `make check`. Ergebnis ehrlich berichten. `grep -rn "TODO-set-during-setup" .` und `grep -rniE "setup-repo|claude-template|playbook|payload" .` dürfen nichts finden.
-6. **PR** `chore: spec-driven setup` öffnen, nicht mergen. Beschreibung: Stack mit Begründung, eingetragene Befehle, Ergebnis von `make check`, Annahmen aus dem Interview, was nicht automatisiert prüfbar ist.
+6. **PR** `chore: spec-driven setup` öffnen (lite: `chore: project setup`), nicht mergen. Beschreibung: Stack mit Begründung, eingetragene Befehle, Ergebnis von `make check`, Annahmen aus dem Interview, was nicht automatisiert prüfbar ist.
 
 ## Phase 3: Übergabe
 Dein Abschlussbericht an die Projekt-Unterhaltung enthält:
@@ -51,6 +66,8 @@ Dein Abschlussbericht an die Projekt-Unterhaltung enthält:
    - Settings > Actions > General: "Require actions to be pinned to a full-length commit SHA" einschalten.
    - Dependabot alerts und security updates einschalten; bei öffentlichen Repos zusätzlich Secret scanning mit Push protection.
    - claude-template aus dem Projekt-Context entfernen, damit spätere Threads es nicht mehr laden.
+
+**Lite:** Projektanweisungen aus dem Abschnitt "Lite" in `playbook/PROJECT_INSTRUCTIONS.md`. Bauplan sind die Features aus `SPEC.md` mit ihren offenen Fragen; jedes Feature wird ein eigener Thread ohne Skill. Required Checks: `Lint, tests, build`, `Secret scan (Gitleaks)` und der OSV-Job; die übrigen manuellen Schritte wie oben.
 
 ## Grenzen der Cloud-Umgebung
 Cloud-Threads laufen auf Ubuntu x86_64 ohne GPU. Vorinstalliert sind unter anderem Python, Node, Java 21 mit Gradle und Maven, Go, Rust, C/C++, Ruby, PHP, Docker, PostgreSQL, Redis und Chrome. Anderes kann ein Setup-Script nachinstallieren, sofern die Quelle in der Netzwerk-Allowlist ist.

@@ -7,6 +7,8 @@ Alles Claude-seitige läuft über dein Pro-Abo auf claude.ai/code. Es gibt keine
 ## Neues Projekt starten
 Siehe `playbook/START_PROMPT.md`. Kurz: leeres Repo anlegen, Projekt mit diesem Repo und claude-template im Context anlegen, ein Satz in die Projekt-Unterhaltung. Claude stellt die Fragen aus `INTAKE.md`, richtet per PR ein und schlägt Projektanweisungen und Bauplan vor.
 
+Für kleine Projekte gibt es die Variante **lite** (siehe `INSTALL.md`, Abschnitt "Varianten"). Diese Anleitung beschreibt die volle Variante; Größen, Agents und Opus-Aufrufe gelten nur dort.
+
 Projects sind eine öffentliche Beta und werden für Pro schrittweise freigeschaltet. Fehlt der Menüpunkt, gibt es eine Warteliste. Bis dahin funktionieren die Skills `/new-requirement` und `/bugfix` auch in normalen Cloud-Sessions.
 
 ## Was das Template absichert
