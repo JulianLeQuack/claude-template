@@ -17,6 +17,7 @@ Stell die Fragen gesammelt in einer Nachricht, nicht einzeln. Beantwortet der Nu
 8. **Wichtige Qualitätsanforderungen**: z. B. offline nutzbar, Barrierefreiheit, Datenschutz, Ladezeit. Standard: keine besonderen.
 9. **Repo**: öffentlich oder privat? Standard: öffentlich (dann sind Actions und CodeQL kostenlos).
 10. **Spec-Freigabe**: Soll jeder Thread nach dem Spec-Schritt auf dein "ok" warten? Standard: ja.
+11. **Variante**: voll oder lite (Unterschiede in `INSTALL.md`, Abschnitt "Varianten")? Standard aus den Antworten oben: **lite** für Prototypen, Skripte und kleine Tools, die vor allem der Nutzer selbst verwendet; **voll** bei Login oder Rechten, personenbezogenen Daten, mehreren Nutzern oder einem Produkt, das länger gepflegt wird. Schlag eine vor und nenn den Grund in einem Satz.
 
 ## Was du dem Nutzer vorher sagst, falls es zutrifft
 Prüfe die Antworten gegen `INSTALL.md`, Abschnitt "Grenzen der Cloud-Umgebung". Muss etwas auf seinem Rechner laufen (z. B. iOS-Builds, Android-Emulator, Hardware, GPU), sag ihm das vor dem Einrichten und schlag eine Lösung vor.

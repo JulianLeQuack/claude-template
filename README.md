@@ -21,7 +21,7 @@ Starte dafür einen Thread.
 "Starte dafür einen Thread" nicht weglassen: Nur Threads lesen die Anleitung in diesem Repo.
 
 ### 3. Was der Einrichtungs-Thread macht
-1. Er stellt dir gesammelt die Fragen aus `playbook/INTAKE.md`: Was, für wen, erste Version, Plattform, Stack, Daten, öffentlich oder privat. Zu jeder Frage gibt es einen Vorschlag; "passt so" reicht.
+1. Er stellt dir gesammelt die Fragen aus `playbook/INTAKE.md`: Was, für wen, erste Version, Plattform, Stack, Daten, öffentlich oder privat, Variante voll oder lite. Zu jeder Frage gibt es einen Vorschlag; "passt so" reicht.
 2. Er fasst zusammen, was er verstanden hat, und wartet auf dein "ok".
 3. Er kopiert `payload/` ins neue Repo, trägt die Befehle für den Stack ein, legt ein minimales Gerüst, die Produkt-Spec und die Feature-Specs der ersten Version an, führt `make check` aus und öffnet einen PR.
 4. Er schlägt Projektanweisungen und einen Bauplan vor und listet deine manuellen Schritte auf.
@@ -38,7 +38,11 @@ Starte dafür einen Thread.
 - **Bug aus deinem Test:** Beschreibung und Screenshot posten.
 - **Ergebnis:** Pro Änderung ein PR mit Spec-Änderung, Tests und Testnachweis. Du prüfst und mergst.
 
-Claude ordnet jede Änderung einer Größe zu: **S** (klein, der Thread arbeitet allein), **M** (neues Feature, zwei Opus-Aufrufe für Spec und Review) oder **L** (Architektur, Daten, Sicherheit: voller Ablauf). Mit "als S" oder "als L" überschreibst du das. Details in `playbook/GUIDE.md`.
+### Variante voll oder lite
+- **voll**: der komplette Prozess unten, für Produkte mit Login, personenbezogenen Daten, mehreren Nutzern oder längerer Pflege.
+- **lite**: für Prototypen, Skripte und kleine Tools. Eine `SPEC.md` mit Stichpunkten statt `specs/`, Tests für Logik und Fehlerfälle, Regressionstest bei Bugs, keine REQ-IDs, keine Agents und Skills, CI nur `make check` plus dieselben Security-Scans. Coverage-Grenze, eigenschaftsbasierte Tests und Akzeptanztests nur auf Wunsch.
+
+Bei voll ordnet Claude jede Änderung einer Größe zu: **S** (klein, der Thread arbeitet allein), **M** (neues Feature, zwei Opus-Aufrufe für Spec und Review) oder **L** (Architektur, Daten, Sicherheit: voller Ablauf). Mit "als S" oder "als L" überschreibst du das. Details in `playbook/GUIDE.md`.
 
 ## Was in diesem Repo liegt
 - `CLAUDE.md`: Einstieg für Claude-Threads, die ein Projekt einrichten
@@ -49,6 +53,7 @@ Claude ordnet jede Änderung einer Größe zu: **S** (klein, der Thread arbeitet
 - `playbook/PROJECT_INSTRUCTIONS.md`: Vorlage für die Projektanweisungen
 - `playbook/cloud-setup.sh`: optionales Setup-Script für die Cloud-Umgebung
 - `payload/`: alles, was ins Projekt-Repo kommt (CLAUDE.md, Verfassung, Spec-Vorlagen, Agents, Skills, Workflows, Prüfskripte)
+- `payload-lite/`: Dateien der Variante lite (CLAUDE.md, SPEC.md, Makefile, CI, PR-Vorlage); Security-Workflow, Dependabot und `.gitignore` kommen aus `payload/`
 
 Das Repo muss öffentlich sein, damit Threads es ohne Rechtevergabe lesen können.
 
